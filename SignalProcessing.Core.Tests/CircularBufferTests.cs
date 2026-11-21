@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SignalProcessing.Core;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -30,6 +31,104 @@ namespace SignalProcessing.Core.Tests
             buffer.Add(20);
             Assert.Throws<ArgumentOutOfRangeException>(() => buffer[index]);
         }
-    }
+        [Fact]
+        public void NewBuffer_HasCorrectInitialState()
+        {
+            var buffer = new CircularBuffer<int>(4);
 
+            Assert.Equal(4, buffer.Capacity);
+            Assert.Equal(0, buffer.Count);
+            Assert.False(buffer.IsFull);
+            Assert.Empty(buffer.ToArray());
+        }
+
+        [Fact]
+        public void AddTwoElements_PreservesOrder()
+        {
+            var buffer = new CircularBuffer<int>(4);
+
+            buffer.Add(10);
+            buffer.Add(20);
+
+            Assert.Equal(2, buffer.Count);
+            Assert.False(buffer.IsFull);
+            Assert.Equal(new[] { 10, 20 }, buffer.ToArray());
+        }
+
+        [Fact]
+        public void AddCapacityElements_MakesBufferFull()
+        {
+            var buffer = new CircularBuffer<int>(4);
+
+            buffer.Add(1);
+            buffer.Add(2);
+            buffer.Add(3);
+            buffer.Add(4);
+
+            Assert.Equal(4, buffer.Count);
+            Assert.True(buffer.IsFull);
+            Assert.Equal(new[] { 1, 2, 3, 4 }, buffer.ToArray());
+        }
+
+        [Fact]
+        public void CapacityOne_KeepsOnlyLastElement()
+        {
+            var buffer = new CircularBuffer<int>(1);
+
+            buffer.Add(1);
+            buffer.Add(2);
+            buffer.Add(3);
+
+            Assert.Equal(1, buffer.Count);
+            Assert.True(buffer.IsFull);
+            Assert.Equal(new[] { 3 }, buffer.ToArray());
+            Assert.Equal(3, buffer[0]);
+        }
+
+        [Fact]
+        public void AddingNumbersFromOneToThousand_KeepsLastSeven()
+        {
+            var buffer = new CircularBuffer<int>(7);
+
+            for (int i = 1; i <= 1000; i++)
+            {
+                buffer.Add(i);
+            }
+
+            Assert.Equal(7, buffer.Count);
+            Assert.True(buffer.IsFull);
+            Assert.Equal(
+                new[] { 994, 995, 996, 997, 998, 999, 1000 },
+                buffer.ToArray());
+        }
+
+        [Fact]
+        public void ClearAfterOverflow_AllowsAddingNewElement()
+        {
+            var buffer = new CircularBuffer<int>(3);
+
+            buffer.Add(1);
+            buffer.Add(2);
+            buffer.Add(3);
+            buffer.Add(4);
+            buffer.Add(5);
+
+            buffer.Clear();
+            buffer.Add(100);
+
+            Assert.Equal(1, buffer.Count);
+            Assert.False(buffer.IsFull);
+            Assert.Equal(100, buffer[0]);
+            Assert.Equal(new[] { 100 }, buffer.ToArray());
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public void ConstructorWithInvalidCapacity_ThrowsException(int capacity)
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(
+                () => new CircularBuffer<int>(capacity));
+        }
+    }
 }
