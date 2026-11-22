@@ -83,5 +83,46 @@ namespace SignalProcessing.Core.Tests
             Assert.Throws<ArgumentOutOfRangeException>("windowSize",
                 () => new OnlineFilter(windowSize));
         }
+
+        [Fact]
+        public void Reset_StartsFilteringFromBeginning()
+        {
+            var filter = new OnlineFilter(3);
+
+            filter.Filter(new[] { 100f, 100f, 100f });
+
+            filter.Reset();
+
+            float[] actual = filter.Filter(
+                new[] { 1f, 2f, 3f, 4f, 5f });
+
+            float[] expected =
+            {
+            1f,
+            4f / 3f,
+            2f,
+            3f,
+            4f
+        };
+
+            Assert.Equal(expected.Length, actual.Length);
+
+            for (int i = 0; i < expected.Length; i++)
+            {
+                Assert.Equal(expected[i], actual[i], precision: 5);
+            }
+        }
+
+        [Fact]
+        public void WindowSizeOne_ReturnsInputSignal()
+        {
+            var filter = new OnlineFilter(1);
+
+            float[] input = { 1f, 2f, 3f, 4f, 5f };
+
+            float[] actual = filter.Filter(input);
+
+            Assert.Equal(input, actual);
+        }
     }
 }
