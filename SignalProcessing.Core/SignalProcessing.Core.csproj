@@ -51,6 +51,7 @@
     <Compile Include="OutOfRangeEventArgs.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="SamplingParameters.cs" />
+    <Compile Include="SignalGeneratorFactory .cs" />
     <Compile Include="SignalOperations.cs" />
     <Compile Include="SineGenerator.cs" />
     <Compile Include="SingleChannelRangeAnalyzer.cs" />
