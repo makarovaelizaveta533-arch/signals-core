@@ -34,7 +34,7 @@ public sealed class NoiseGenerator : ISignalGenerator
         }
 
         return new SingleChannelSignal(
-            sampling.SamplingRate,
-            data);
+            data,
+            sampling.SamplingRate);
     }
 }

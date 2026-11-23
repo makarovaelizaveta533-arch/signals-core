@@ -1,17 +1,23 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SignalProcessing.Core
 {
+    /// <summary>
+    /// Циклический буфер фиксированной ёмкости. При заполнении новый элемент вытесняет самый старый.
+    /// Элементы не сдвигаются: хранятся в массиве, а позиция вычисляется по индексу начала.
+    /// </summary>
+    /// <typeparam name="T">Тип элементов.</typeparam>
     public sealed class CircularBuffer<T>
     {
         private readonly T[] buffer;
         private int start;
         private int count;
 
+        /// <summary>
+        /// Создаёт пустой буфер заданной ёмкости.
+        /// </summary>
+        /// <param name="capacity">Ёмкость, количество элементов. Должна быть больше нуля.</param>
+        /// <exception cref="ArgumentOutOfRangeException">capacity не положительна.</exception>
         public CircularBuffer(int capacity)
         {
             if (capacity <= 0)
@@ -21,20 +27,27 @@ namespace SignalProcessing.Core
             buffer = new T[capacity];
         }
 
+        /// <summary>
+        /// Ёмкость буфера.
+        /// </summary>
         public int Capacity { get; }
 
+        /// <summary>
+        /// Число хранимых элементов (от 0 до Capacity).
+        /// </summary>
         public int Count => count;
 
+        /// <summary>
+        /// Истина, если буфер заполнен; следующий Add вытеснит самый старый элемент.
+        /// </summary>
         public bool IsFull => Count == Capacity;
 
         /// <summary>
-        /// Добавляет элемент.
-        /// Если буфер заполнен, вытесняет самый старый элемент.
+        /// Добавляет элемент. Если буфер заполнен, самый старый элемент вытесняется.
         /// </summary>
+        /// <param name="item">Добавляемый элемент.</param>
         public void Add(T item)
         {
-            int index = (start + count) % Capacity;
-
             if (IsFull)
             {
                 buffer[start] = item;
@@ -42,15 +55,16 @@ namespace SignalProcessing.Core
             }
             else
             {
-                buffer[index] = item;
+                buffer[(start + count) % Capacity] = item;
                 count++;
             }
         }
 
         /// <summary>
-        /// 0 — самый старый элемент,
-        /// Count - 1 — самый новый.
+        /// Элемент по индексу: 0 – самый старый, Count − 1 – самый новый.
         /// </summary>
+        /// <param name="index">Индекс от 0 до Count − 1.</param>
+        /// <exception cref="ArgumentOutOfRangeException">index меньше 0 или не меньше Count.</exception>
         public T this[int index]
         {
             get
@@ -63,22 +77,21 @@ namespace SignalProcessing.Core
         }
 
         /// <summary>
-        /// Возвращает копию элементов от старого к новому.
+        /// Возвращает копию содержимого от самого старого элемента к самому новому.
         /// </summary>
+        /// <returns>Новый массив; изменение массива не влияет на буфер.</returns>
         public T[] ToArray()
         {
             T[] result = new T[Count];
 
             for (int i = 0; i < Count; i++)
-            {
                 result[i] = this[i];
-            }
 
             return result;
         }
 
         /// <summary>
-        /// Очищает буфер, не изменяя его ёмкость.
+        /// Удаляет все элементы. Ёмкость сохраняется.
         /// </summary>
         public void Clear()
         {
