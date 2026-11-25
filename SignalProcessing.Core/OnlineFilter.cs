@@ -1,54 +1,82 @@
-﻿using System.Collections.Generic; // Queue<> = очередь (первым пришёл — первым ушёл)
+﻿using System;
 
 namespace SignalProcessing.Core
 {
-    // OnlineFilter = ОНЛАЙН сглаживание (данные приходят кусками, как «вживую»)
-    // Смотрит только в ПРОШЛОЕ. Между вызовами Filter помнит старые точки в буфере
+    /// <summary>
+    /// Онлайн-фильтр скользящего среднего. Обрабатывает сигнал кусками и сохраняет
+    /// состояние между вызовами <see cref="Filter"/>: каждый вызов продолжает один и тот же сигнал.
+    /// Значение y[i] = (x[i − windowSize + 1] + … + x[i]) / windowSize. Отсчёты до начала
+    /// сигнала считаются равными первому отсчёту.
+    /// </summary>
     public class OnlineFilter
     {
-        // private = видно только внутри этого класса
-        private int windowSize;      // размер окна усреднения
-        private Queue<float> buffer; // буфер = очередь последних точек
+        private readonly int windowSize;
+        private readonly CircularBuffer<float> buffer;
+        private double sum;
 
-        // Конструктор: new OnlineFilter(размер_окна)
+        /// <summary>
+        /// Создаёт фильтр с заданным размером окна.
+        /// </summary>
+        /// <param name="windowSize">Размер окна в отсчётах. Должен быть положительным; чётность не важна.</param>
+        /// <exception cref="ArgumentOutOfRangeException">windowSize не положителен.</exception>
         public OnlineFilter(int windowSize)
         {
-            // this.windowSize = поле класса. windowSize без this = параметр конструктора
+            if (windowSize <= 0)
+                throw new ArgumentOutOfRangeException(nameof(windowSize));
+
             this.windowSize = windowSize;
-            // Создать пустую очередь
-            buffer = new Queue<float>();
+            buffer = new CircularBuffer<float>(windowSize);
         }
 
-        // Filter = принять кусок data, вернуть сглаженный кусок той же длины
+        /// <summary>
+        /// Обрабатывает очередной кусок сигнала. Исходный массив не изменяется.
+        /// </summary>
+        /// <param name="data">Отсчёты куска. Пустой массив допустим.</param>
+        /// <returns>Новый массив той же длины с отфильтрованными значениями.</returns>
+        /// <exception cref="ArgumentNullException">data равен null.</exception>
         public float[] Filter(float[] data)
         {
-            // Массив под ответ
+            if (data == null)
+                throw new ArgumentNullException(nameof(data));
+
             float[] result = new float[data.Length];
 
-            // Цикл по каждой точке куска
-            for (int i = 0; i < data.Length; i++)
+            if (data.Length == 0)
+                return result;
+
+            if (buffer.Count == 0)
             {
-                // Enqueue = положить число в КОНЕЦ очереди
-                buffer.Enqueue(data[i]);
+                float firstValue = data[0];
 
-                // Если в очереди стало больше, чем размер окна — выкинуть самое старое
-                // Dequeue = взять и удалить число из НАЧАЛА очереди
-                if (buffer.Count > windowSize)
-                    buffer.Dequeue();
+                for (int j = 0; j < windowSize - 1; j++)
+                    buffer.Add(firstValue);
 
-                // sum = сумма всего, что сейчас лежит в буфере
-                float sum = 0;
-
-                // foreach = пройтись по каждому числу v в очереди buffer
-                foreach (float v in buffer)
-                    sum += v; // прибавить v к сумме
-
-                // Среднее = сумма / размер окна (делим на полный windowSize)
-                result[i] = sum / windowSize;
+                sum = (double)(windowSize - 1) * firstValue;
             }
 
-            // Вернуть сглаженный кусок
+            for (int i = 0; i < data.Length; i++)
+            {
+                float value = data[i];
+
+                if (buffer.IsFull)
+                    sum -= buffer[0];
+
+                buffer.Add(value);
+                sum += value;
+
+                result[i] = (float)(sum / windowSize);
+            }
+
             return result;
+        }
+
+        /// <summary>
+        /// Сбрасывает состояние фильтра: следующий вызов <see cref="Filter"/> начинает новый сигнал.
+        /// </summary>
+        public void Reset()
+        {
+            buffer.Clear();
+            sum = 0.0;
         }
     }
 }

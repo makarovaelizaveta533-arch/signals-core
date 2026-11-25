@@ -1,41 +1,55 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace SignalProcessing.Core 
+namespace SignalProcessing.Core
 {
-    //(частота + значения)
+    /// <summary>
+    /// Сигнал одного канала: значения отсчётов и частота квантования.
+    /// </summary>
     public class SingleChannelSignal
     {
-        // Конструктор. Вызывается при: new SingleChannelSignal(частота, массив)
-        public SingleChannelSignal(float freq, float[] value)
+        /// <summary>
+        /// Создаёт сигнал. Массив значений не копируется.
+        /// </summary>
+        /// <param name="data">Значения отсчётов. Допускается пустой массив.</param>
+        /// <param name="frequency">Частота квантования, Гц. Должна быть больше нуля.</param>
+        /// <exception cref="ArgumentNullException">data равен null.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">frequency не положительна.</exception>
+        public SingleChannelSignal(float[] data, float frequency)
         {
-            Freq = freq;   // сколько отсчетов в сек
-            Value = value; // сами отсчеты
+            if (data == null)
+                throw new ArgumentNullException(nameof(data));
+
+            if (frequency <= 0)
+                throw new ArgumentOutOfRangeException(nameof(frequency),
+                    "Частота квантования должна быть положительной.");
+
+            Data = data;
+            Frequency = frequency;
         }
 
-        //get = можно читать. запись только через конструктор
-        public float Freq { get; }
+        /// <summary>
+        /// Значения отсчётов сигнала.
+        /// </summary>
+        public float[] Data { get; }
 
-        public float[] Value { get; }
+        /// <summary>
+        /// Частота квантования, Гц.
+        /// </summary>
+        public float Frequency { get; }
 
-        // TimeTick = массив времён для графика (ось X)
-        // Если Value содержит 5 отсчётов, а Freq = 100, то TimeTick = {0; 0.01; 0.02; 0.03; 0.04} в секундах.
+        /// <summary>
+        /// Моменты времени отсчётов, с. Отсчёт с номером i соответствует времени i / Frequency.
+        /// Массив пересчитывается при каждом обращении.
+        /// </summary>
         public float[] TimeTick
         {
-            get // при каждом обращении к TimeTick выполняется этот код
+            get
             {
-                // Новый массив той же длины, что и Value
-                float[] timeTick = new float[Value.Length];
+                float[] timeTick = new float[Data.Length];
 
-                // Цикл по всем точкам
-                for (int i = 0; i < Value.Length; i++)
-                {
-                    // Время точки = её номер / частота
-                    timeTick[i] = i / Freq;
-                }
+                for (int i = 0; i < Data.Length; i++)
+                    timeTick[i] = i / Frequency;
+
                 return timeTick;
             }
         }

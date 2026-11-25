@@ -1,27 +1,37 @@
-﻿using System.IO; // StreamWriter = писать текстовый файл построчно
+﻿using System;
+using System.Globalization;
+using System.IO;
 
 namespace SignalProcessing.Core
 {
-    // SingleChannelSignalWriter = записывалка сигнала в csv-файл
-    public class SingleChannelSignalWriter
+    /// <summary>
+    /// Запись сигнала в текстовый файл в формате, который читает <see cref="SingleChannelSignalReader"/>.
+    /// </summary>
+    public static class SingleChannelSignalWriter
     {
-        // static = вызов без new. obj = сигнал. filepath = куда сохранить
-        static public void SignalWriter(SingleChannelSignal obj, string filepath)
+        /// <summary>
+        /// Записывает сигнал в файл: первой строкой частота, далее по одному значению в строке.
+        /// Числа записываются в инвариантной культуре (десятичный разделитель – точка).
+        /// Существующий файл перезаписывается.
+        /// </summary>
+        /// <param name="signal">Сигнал для записи.</param>
+        /// <param name="filePath">Путь к файлу.</param>
+        /// <exception cref="ArgumentNullException">signal или filePath равен null.</exception>
+        public static void Write(SingleChannelSignal signal, string filePath)
         {
-            // using = открыли файл на запись, в конце блока закроется сам
-            using (StreamWriter writer = new StreamWriter(filepath))
-            {
-                // WriteLine = записать строку и перейти на новую. Сначала частота
-                writer.WriteLine(obj.Freq);
+            if (signal == null)
+                throw new ArgumentNullException(nameof(signal));
 
-                // foreach = для каждого числа el в массиве Value
-                foreach (float el in obj.Value)
-                {
-                    // Записать одно значение сигнала на отдельную строку
-                    writer.WriteLine(el);
-                }
+            if (filePath == null)
+                throw new ArgumentNullException(nameof(filePath));
+
+            using (StreamWriter writer = new StreamWriter(filePath, false))
+            {
+                writer.WriteLine(signal.Frequency.ToString("R", CultureInfo.InvariantCulture));
+
+                foreach (float value in signal.Data)
+                    writer.WriteLine(value.ToString("R", CultureInfo.InvariantCulture));
             }
-            // Тут файл уже закрыт
         }
     }
 }

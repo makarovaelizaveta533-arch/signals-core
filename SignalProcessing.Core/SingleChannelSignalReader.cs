@@ -1,48 +1,55 @@
-﻿using System.Collections.Generic; // List<> = список, который растёт сам
-using System.IO; // StreamReader = читать текстовый файл построчно
+﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 
 namespace SignalProcessing.Core
 {
-    // SingleChannelSignalReader = читалка сигнала из csv-файла
-    public class SingleChannelSignalReader
+    /// <summary>
+    /// Чтение сигнала из текстового файла. Первая строка – частота квантования (Гц),
+    /// каждая следующая строка – одно значение сигнала.
+    /// </summary>
+    public static class SingleChannelSignalReader
     {
-        // static = можно вызвать без new: SingleChannelSignalReader.SignalReader(путь)
-        // string filePath = путь к файлу на диске
-        static public SingleChannelSignal SignalReader(string filePath)
+        /// <summary>
+        /// Читает сигнал из файла.
+        /// </summary>
+        /// <param name="filePath">Путь к текстовому файлу сигнала.</param>
+        /// <returns>Сигнал с частотой из первой строки и значениями из последующих строк.</returns>
+        /// <exception cref="InvalidDataException">
+        /// Файл пуст, частота не является числом или не положительна, либо какое-то значение
+        /// не является числом. Сообщение содержит номер строки с ошибкой.
+        /// </exception>
+        public static SingleChannelSignal Read(string filePath)
         {
-            // using = открыли файл; когда блок закончится — файл закроется сам
-            // StreamReader = читатель текста
             using (StreamReader reader = new StreamReader(filePath))
             {
-                // ReadLine = прочитать ОДНУ строку. float.Parse = текст → число
-                // Первая строка файла у нас = частота
-                float freq = float.Parse(reader.ReadLine());
+                string freqLine = reader.ReadLine();
 
-                // List = список чисел сигнала (длина заранее неизвестна)
-                List<float> Signal = new List<float>();
+                if (freqLine == null)
+                    throw new InvalidDataException("Строка 1: файл пуст, ожидалась частота квантования.");
 
-                // while(true) = крутиться вечно, пока не сделаем break
-                while (true)
+                if (!float.TryParse(freqLine, NumberStyles.Float, CultureInfo.InvariantCulture, out float frequency))
+                    throw new InvalidDataException($"Строка 1: некорректная частота '{freqLine}'.");
+
+                if (frequency <= 0)
+                    throw new InvalidDataException($"Строка 1: частота должна быть положительной, получено '{freqLine}'.");
+
+                var values = new List<float>();
+                int lineNumber = 1;
+                string line;
+
+                while ((line = reader.ReadLine()) != null)
                 {
-                    // Следующая строка файла
-                    string line = reader.ReadLine();
+                    lineNumber++;
 
-                    // null значит «файл закончился» → выходим из цикла
-                    if (line == null)
-                        break;
+                    if (!float.TryParse(line, NumberStyles.Float, CultureInfo.InvariantCulture, out float value))
+                        throw new InvalidDataException($"Строка {lineNumber}: некорректное значение '{line}'.");
 
-                    // Текст строки → число float, добавить в список
-                    Signal.Add(float.Parse(line));
+                    values.Add(value);
                 }
 
-                // ToArray = превратить List в обычный массив float[]
-                float[] arrSignal = Signal.ToArray();
-
-                // Упаковать частоту + массив в объект сигнала
-                SingleChannelSignal data = new SingleChannelSignal(freq, arrSignal);
-
-                // Вернуть сигнал наружу
-                return data;
+                return new SingleChannelSignal(values.ToArray(), frequency);
             }
         }
     }
