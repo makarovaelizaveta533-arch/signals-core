@@ -1,65 +1,65 @@
-﻿using System;
-using System.Collections.Generic; // Queue<> = очередь (первым пришёл — первым ушёл)
+﻿using SignalProcessing.Core;
+using System;
+using System.Collections.Generic; 
 
-namespace SignalProcessing.Core
+public class OnlineFilter
 {
-    // OnlineFilter = ОНЛАЙН сглаживание (данные приходят кусками, как «вживую»)
-    // Смотрит только в ПРОШЛОЕ. Между вызовами Filter помнит старые точки в буфере
-    public class OnlineFilter
+    private readonly int windowSize;
+    private readonly CircularBuffer<float> buffer;
+    private double sum;
+
+    public OnlineFilter(int windowSize)
     {
-        // private = видно только внутри этого класса
-        private int windowSize;      // размер окна усреднения
-        private Queue<float> buffer; // буфер = очередь последних точек
-        private float sum;
+        if (windowSize <= 0)
+            throw new ArgumentOutOfRangeException(nameof(windowSize));
 
-        // Конструктор: new OnlineFilter(размер_окна)
-        public OnlineFilter(int windowSize)
-        {
-            if (windowSize <= 0)
-                throw new ArgumentOutOfRangeException(nameof(windowSize), "Размер окна должен быть положительным");
-            // this.windowSize = поле класса. windowSize без this = параметр конструктора
-            this.windowSize = windowSize;
-            // Создать пустую очередь
-            buffer = new Queue<float>();
-            sum = 0;
-        }
+        this.windowSize = windowSize;
+        buffer = new CircularBuffer<float>(windowSize);
+    }
 
-        // Filter = принять кусок data, вернуть сглаженный кусок той же длины
-        public float[] Filter(float[] data)
-        {
-           
-            // Массив под ответ
-            float[] result = new float[data.Length];
-            if (buffer.Count == 0)
-            {
-                for (int j = 0; j < windowSize - 1; j++)
-                    buffer.Enqueue(data[0]);
-            }
-            
-            // Цикл по каждой точке куска
-            for (int i = 0; i < data.Length; i++)
-            {
-                // Enqueue = положить число в КОНЕЦ очереди
-                buffer.Enqueue(data[i]);
+    public float[] Filter(float[] data)
+    {
+        if (data == null)
+            throw new ArgumentNullException(nameof(data));
 
-                // Если в очереди стало больше, чем размер окна — выкинуть самое старое
-                // Dequeue = взять и удалить число из НАЧАЛА очереди
-                if (buffer.Count > windowSize)
-                    buffer.Dequeue();
+        float[] result = new float[data.Length];
 
-                // sum = сумма всего, что сейчас лежит в буфере
-                sum = 0;
-
-                // foreach = пройтись по каждому числу v в очереди buffer
-                foreach (float v in buffer)
-                    sum += v; // прибавить v к сумме
-
-                // Среднее = сумма / размер окна (делим на полный windowSize)
-                result[i] = sum / windowSize;
-            }
-
-            // Вернуть сглаженный кусок
+        if (data.Length == 0)
             return result;
+
+        if (buffer.Count == 0)
+        {
+            float firstValue = data[0];
+
+            for (int j = 0; j < windowSize - 1; j++)
+            {
+                buffer.Add(firstValue);
+            }
+
+            sum = (double)(windowSize - 1) * firstValue;
         }
+
+        for (int i = 0; i < data.Length; i++)
+        {
+            float value = data[i];
+
+            if (buffer.IsFull)
+            {
+                sum -= buffer[0];
+            }
+
+            buffer.Add(value);
+            sum += value;
+
+            result[i] = (float)(sum / windowSize);
+        }
+
+        return result;
+    }
+
+    public void Reset()
+    {
+        buffer.Clear();
+        sum = 0.0;
     }
 }
