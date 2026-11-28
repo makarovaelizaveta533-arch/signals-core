@@ -42,10 +42,12 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="CircularBuffer.cs" />
+    <Compile Include="CrossingDirection.cs" />
     <Compile Include="GeneratorParameters.cs" />
     <Compile Include="ISignalGenerator.cs" />
     <Compile Include="LineGenerator.cs" />
     <Compile Include="LineParameters.cs" />
+    <Compile Include="MarkerDetectedEventArgs.cs" />
     <Compile Include="NoiseGenerator.cs" />
     <Compile Include="NoiseParameters.cs" />
     <Compile Include="OfflineFilter.cs" />
@@ -54,6 +56,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="SamplingParameters.cs" />
     <Compile Include="SignalGeneratorFactory.cs" />
+    <Compile Include="SignalMarker.cs" />
     <Compile Include="SignalOperations.cs" />
     <Compile Include="SineGenerator.cs" />
     <Compile Include="SineParameters.cs" />
@@ -61,6 +64,7 @@
     <Compile Include="SingleChannelSignal.cs" />
     <Compile Include="SingleChannelSignalReader.cs" />
     <Compile Include="SingleChannelSignalWriter.cs" />
+    <Compile Include="ThresholdAnalyzer.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
