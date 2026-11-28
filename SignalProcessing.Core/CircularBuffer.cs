@@ -4,14 +4,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-/*
 namespace SignalProcessing.Core
 {
     public sealed class CircularBuffer<T>
-    {                        
-        private readonly T[] _buffer;
-        private int _head; // индекс самого старого элемента
-        private int _count;
+    {
+        private readonly T[] buffer;
+        private int start;
+        private int count;
 
         public CircularBuffer(int capacity)
         {
@@ -19,12 +18,12 @@ namespace SignalProcessing.Core
                 throw new ArgumentOutOfRangeException(nameof(capacity));
 
             Capacity = capacity;
-            _buffer = new T[capacity];
+            buffer = new T[capacity];
         }
 
         public int Capacity { get; }
 
-        public int Count => _count;
+        public int Count => count;
 
         public bool IsFull => Count == Capacity;
 
@@ -34,24 +33,23 @@ namespace SignalProcessing.Core
         /// </summary>
         public void Add(T item)
         {
-            int insertIndex = (_head + _count) % Capacity;
+            int index = (start + count) % Capacity;
 
             if (IsFull)
             {
-                // Перезаписываем самый старый элемент
-                _buffer[_head] = item;
-                _head = (_head + 1) % Capacity;
+                buffer[start] = item;
+                start = (start + 1) % Capacity;
             }
             else
             {
-                _buffer[insertIndex] = item;
-                _count++;
+                buffer[index] = item;
+                count++;
             }
         }
 
         /// <summary>
-        /// Возвращает элемент по индексу:
-        /// 0 — самый старый, Count - 1 — самый новый.
+        /// 0 — самый старый элемент,
+        /// Count - 1 — самый новый.
         /// </summary>
         public T this[int index]
         {
@@ -60,34 +58,33 @@ namespace SignalProcessing.Core
                 if (index < 0 || index >= Count)
                     throw new ArgumentOutOfRangeException(nameof(index));
 
-                int actualIndex = (_head + index) % Capacity;
-                return _buffer[actualIndex];
+                return buffer[(start + index) % Capacity];
             }
         }
 
         /// <summary>
-        /// Возвращает копию содержимого от старого элемента к новому.
+        /// Возвращает копию элементов от старого к новому.
         /// </summary>
         public T[] ToArray()
         {
             T[] result = new T[Count];
 
             for (int i = 0; i < Count; i++)
+            {
                 result[i] = this[i];
+            }
 
             return result;
         }
 
         /// <summary>
-        /// Удаляет все элементы, сохраняя ёмкость буфера.
+        /// Очищает буфер, не изменяя его ёмкость.
         /// </summary>
         public void Clear()
         {
-            Array.Clear(_buffer, 0, _buffer.Length);
-            _head = 0;
-            _count = 0;
+            Array.Clear(buffer, 0, buffer.Length);
+            start = 0;
+            count = 0;
         }
     }
 }
-*/
-
