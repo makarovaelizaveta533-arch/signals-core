@@ -1,34 +1,40 @@
-﻿using SignalProcessing.Core;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-public sealed class LineGenerator : ISignalGenerator
+﻿namespace SignalProcessing.Core
 {
-    private readonly float k;
-    private readonly float b;
-
-    public LineGenerator(float k, float b)
+    /// <summary>
+    /// Генератор прямой: y(t) = k * t + b.
+    /// </summary>
+    public sealed class LineGenerator : ISignalGenerator
     {
-        this.k = k;
-        this.b = b;
-    }
+        private readonly float k;
+        private readonly float b;
 
-    public SingleChannelSignal Generate(SamplingParameters sampling)
-    {
-        float[] data = new float[sampling.SampleCount];
-
-        for (int i = 0; i < data.Length; i++)
+        /// <summary>
+        /// Создаёт генератор прямой.
+        /// </summary>
+        /// <param name="k">Наклон прямой (единиц сигнала в секунду).</param>
+        /// <param name="b">Смещение прямой (значение при t = 0).</param>
+        public LineGenerator(float k, float b)
         {
-            float t = sampling.TimeAt(i);
-            data[i] = k * t + b;
+            this.k = k;
+            this.b = b;
         }
 
-        return new SingleChannelSignal(
-            data,
-            sampling.SamplingRate);
+        /// <summary>
+        /// Генерирует прямую с заданными параметрами дискретизации.
+        /// </summary>
+        /// <param name="sampling">Частота квантования и длительность сигнала.</param>
+        /// <returns>Новый сигнал с частотой квантования из <paramref name="sampling"/>.</returns>
+        public SingleChannelSignal Generate(SamplingParameters sampling)
+        {
+            float[] data = new float[sampling.SampleCount];
+
+            for (int i = 0; i < data.Length; i++)
+            {
+                float t = sampling.TimeAt(i);
+                data[i] = k * t + b;
+            }
+
+            return new SingleChannelSignal(data, sampling.SamplingRate);
+        }
     }
 }
-

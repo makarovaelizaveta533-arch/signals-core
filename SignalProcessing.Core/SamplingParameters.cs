@@ -1,16 +1,30 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SignalProcessing.Core
 {
+    /// <summary>
+    /// Параметры дискретизации: частота квантования и длительность сигнала.
+    /// Класс неизменяемый: все свойства доступны только для чтения.
+    /// </summary>
     public sealed class SamplingParameters
     {
-        public float SamplingRate { get; } // частота квантования, Гц
-        public float Duration { get; } // длительность, с
+        /// <summary>Частота квантования, Гц.</summary>
+        public float SamplingRate { get; }
+
+        /// <summary>Длительность, с.</summary>
+        public float Duration { get; }
+
+        /// <summary>Число отсчётов: целая часть произведения частоты на длительность.</summary>
         public int SampleCount { get; }
+
+        /// <summary>
+        /// Создаёт параметры дискретизации.
+        /// </summary>
+        /// <param name="samplingRate">Частота квантования, Гц. Должна быть положительной.</param>
+        /// <param name="duration">Длительность, с. Должна быть положительной.</param>
+        /// <exception cref="ArgumentOutOfRangeException">
+        /// samplingRate или duration не положительны (включая NaN и бесконечность).
+        /// </exception>
         public SamplingParameters(float samplingRate, float duration)
         {
             if (samplingRate <= 0 ||
@@ -19,7 +33,7 @@ namespace SignalProcessing.Core
             {
                 throw new ArgumentOutOfRangeException(
                     nameof(samplingRate),
-                    "Sampling rate must be positive.");
+                    "Частота квантования должна быть положительной.");
             }
 
             if (duration <= 0 ||
@@ -28,17 +42,22 @@ namespace SignalProcessing.Core
             {
                 throw new ArgumentOutOfRangeException(
                     nameof(duration),
-                    "Duration must be positive.");
+                    "Длительность должна быть положительной.");
             }
 
             SamplingRate = samplingRate;
             Duration = duration;
 
-            // Число отсчётов за указанную длительность.
-            // Дробная часть отбрасывается.
+            // Число отсчётов за указанную длительность; дробная часть отбрасывается.
             SampleCount = (int)(SamplingRate * Duration);
         }
 
+        /// <summary>
+        /// Момент времени отсчёта, с.
+        /// </summary>
+        /// <param name="index">Индекс отсчёта (от 0 до SampleCount − 1).</param>
+        /// <returns>Время index / SamplingRate в секундах от начала сигнала.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">index меньше 0 или не меньше SampleCount.</exception>
         public float TimeAt(int index)
         {
             if (index < 0 || index >= SampleCount)
