@@ -1,65 +1,82 @@
-﻿using SignalProcessing.Core;
-using System;
-using System.Collections.Generic; 
+﻿using System;
 
-public class OnlineFilter
+namespace SignalProcessing.Core
 {
-    private readonly int windowSize;
-    private readonly CircularBuffer<float> buffer;
-    private double sum;
-
-    public OnlineFilter(int windowSize)
+    /// <summary>
+    /// Онлайн-фильтр скользящего среднего. Обрабатывает сигнал кусками и сохраняет
+    /// состояние между вызовами <see cref="Filter"/>: каждый вызов продолжает один и тот же сигнал.
+    /// Значение y[i] = (x[i − windowSize + 1] + … + x[i]) / windowSize. Отсчёты до начала
+    /// сигнала считаются равными первому отсчёту.
+    /// </summary>
+    public class OnlineFilter
     {
-        if (windowSize <= 0)
-            throw new ArgumentOutOfRangeException(nameof(windowSize));
+        private readonly int windowSize;
+        private readonly CircularBuffer<float> buffer;
+        private double sum;
 
-        this.windowSize = windowSize;
-        buffer = new CircularBuffer<float>(windowSize);
-    }
+        /// <summary>
+        /// Создаёт фильтр с заданным размером окна.
+        /// </summary>
+        /// <param name="windowSize">Размер окна в отсчётах. Должен быть положительным; чётность не важна.</param>
+        /// <exception cref="ArgumentOutOfRangeException">windowSize не положителен.</exception>
+        public OnlineFilter(int windowSize)
+        {
+            if (windowSize <= 0)
+                throw new ArgumentOutOfRangeException(nameof(windowSize));
 
-    public float[] Filter(float[] data)
-    {
-        if (data == null)
-            throw new ArgumentNullException(nameof(data));
+            this.windowSize = windowSize;
+            buffer = new CircularBuffer<float>(windowSize);
+        }
 
-        float[] result = new float[data.Length];
+        /// <summary>
+        /// Обрабатывает очередной кусок сигнала. Исходный массив не изменяется.
+        /// </summary>
+        /// <param name="data">Отсчёты куска. Пустой массив допустим.</param>
+        /// <returns>Новый массив той же длины с отфильтрованными значениями.</returns>
+        /// <exception cref="ArgumentNullException">data равен null.</exception>
+        public float[] Filter(float[] data)
+        {
+            if (data == null)
+                throw new ArgumentNullException(nameof(data));
 
-        if (data.Length == 0)
+            float[] result = new float[data.Length];
+
+            if (data.Length == 0)
+                return result;
+
+            if (buffer.Count == 0)
+            {
+                float firstValue = data[0];
+
+                for (int j = 0; j < windowSize - 1; j++)
+                    buffer.Add(firstValue);
+
+                sum = (double)(windowSize - 1) * firstValue;
+            }
+
+            for (int i = 0; i < data.Length; i++)
+            {
+                float value = data[i];
+
+                if (buffer.IsFull)
+                    sum -= buffer[0];
+
+                buffer.Add(value);
+                sum += value;
+
+                result[i] = (float)(sum / windowSize);
+            }
+
             return result;
-
-        if (buffer.Count == 0)
-        {
-            float firstValue = data[0];
-
-            for (int j = 0; j < windowSize - 1; j++)
-            {
-                buffer.Add(firstValue);
-            }
-
-            sum = (double)(windowSize - 1) * firstValue;
         }
 
-        for (int i = 0; i < data.Length; i++)
+        /// <summary>
+        /// Сбрасывает состояние фильтра: следующий вызов <see cref="Filter"/> начинает новый сигнал.
+        /// </summary>
+        public void Reset()
         {
-            float value = data[i];
-
-            if (buffer.IsFull)
-            {
-                sum -= buffer[0];
-            }
-
-            buffer.Add(value);
-            sum += value;
-
-            result[i] = (float)(sum / windowSize);
+            buffer.Clear();
+            sum = 0.0;
         }
-
-        return result;
-    }
-
-    public void Reset()
-    {
-        buffer.Clear();
-        sum = 0.0;
     }
 }

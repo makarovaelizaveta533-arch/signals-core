@@ -1,10 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Xunit;
-
 
 namespace SignalProcessing.Core.Tests
 {
@@ -13,8 +8,8 @@ namespace SignalProcessing.Core.Tests
         [Fact]
         public void Constructor_NullData_ThrowsArgumentNullException()
         {
-            Assert.Throws<ArgumentNullException>("value",
-                () => new SingleChannelSignal(100f, null));
+            Assert.Throws<ArgumentNullException>("data",
+                () => new SingleChannelSignal(null, 100f));
         }
 
         [Theory]
@@ -23,8 +18,9 @@ namespace SignalProcessing.Core.Tests
         public void Constructor_NonPositiveFrequency_ThrowsArgumentOutOfRangeException(float frequency)
         {
             float[] data = { 1, 2, 3 };
-            Assert.Throws<ArgumentOutOfRangeException>("freq",
-                () => new SingleChannelSignal(frequency, data));
+
+            Assert.Throws<ArgumentOutOfRangeException>("frequency",
+                () => new SingleChannelSignal(data, frequency));
         }
     }
 }

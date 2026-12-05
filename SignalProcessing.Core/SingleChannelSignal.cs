@@ -1,54 +1,55 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace SignalProcessing.Core // общая «папка имён» проекта
+namespace SignalProcessing.Core
 {
-    // SingleChannelSignal = один сигнал целиком (частота + значения)
+    /// <summary>
+    /// Сигнал одного канала: значения отсчётов и частота квантования.
+    /// </summary>
     public class SingleChannelSignal
     {
-        // Конструктор. Вызывается при: new SingleChannelSignal(частота, массив)
-        // float freq = частота (сколько точек в секунду)
-        // float[] value = массив значений сигнала
-        public SingleChannelSignal(float freq, float[] value)
+        /// <summary>
+        /// Создаёт сигнал. Массив значений не копируется.
+        /// </summary>
+        /// <param name="data">Значения отсчётов. Допускается пустой массив.</param>
+        /// <param name="frequency">Частота квантования, Гц. Должна быть больше нуля.</param>
+        /// <exception cref="ArgumentNullException">data равен null.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">frequency не положительна.</exception>
+        public SingleChannelSignal(float[] data, float frequency)
         {
-            if (value == null)
-                throw new ArgumentNullException(nameof(value));
+            if (data == null)
+                throw new ArgumentNullException(nameof(data));
 
-            if (freq <= 0)
-                throw new ArgumentOutOfRangeException(nameof(freq), "Частота квантования должна быть положительна!!!");
+            if (frequency <= 0)
+                throw new ArgumentOutOfRangeException(nameof(frequency),
+                    "Частота квантования должна быть положительной.");
 
-            Freq = freq;   // сохранить частоту внутрь объекта
-            Value = value; // сохранить массив внутрь объекта
+            Data = data;
+            Frequency = frequency;
         }
 
-        // Свойство Freq. get = можно читать. Нет set = снаружи менять нельзя
-        // float = число с точкой
-        public float Freq { get; }
+        /// <summary>
+        /// Значения отсчётов сигнала.
+        /// </summary>
+        public float[] Data { get; }
 
-        // Свойство Value = массив амплитуд. Value[0], Value[1], Value[2]...
-        public float[] Value { get; }
+        /// <summary>
+        /// Частота квантования, Гц.
+        /// </summary>
+        public float Frequency { get; }
 
-        // TimeTick = массив времён для графика (ось X)
-        // Это не поле, а вычислялка: каждый раз когда просят — считает заново
+        /// <summary>
+        /// Моменты времени отсчётов, с. Отсчёт с номером i соответствует времени i / Frequency.
+        /// Массив пересчитывается при каждом обращении.
+        /// </summary>
         public float[] TimeTick
         {
-            get // get = код, который выполняется при обращении signal.TimeTick
+            get
             {
-                // Новый массив той же длины, что и Value
-                float[] timeTick = new float[Value.Length];
+                float[] timeTick = new float[Data.Length];
 
-                // Цикл по всем точкам
-                for (int i = 0; i < Value.Length; i++)
-                {
-                    // Время точки = её номер / частота
-                    // Пример: i=0 → 0 сек; при Freq=200, i=200 → 1 сек
-                    timeTick[i] = i / Freq;
-                }
+                for (int i = 0; i < Data.Length; i++)
+                    timeTick[i] = i / Frequency;
 
-                // Вернуть готовый массив времён
                 return timeTick;
             }
         }

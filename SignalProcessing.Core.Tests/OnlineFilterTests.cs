@@ -28,7 +28,7 @@ namespace SignalProcessing.Core.Tests
             result.AddRange(filter.Filter(new float[] { 1, 2 }));
             result.AddRange(filter.Filter(new float[] { 3, 4, 5 }));
 
-
+            AssertSignal.Equal(expected, result.ToArray());
         }
 
         [Theory]

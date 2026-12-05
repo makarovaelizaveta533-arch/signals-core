@@ -35,8 +35,8 @@ public sealed class SineGenerator : ISignalGenerator
         }
 
         return new SingleChannelSignal(
-            sampling.SamplingRate,
-            data);
+            data,
+            sampling.SamplingRate);
     }
 }
 

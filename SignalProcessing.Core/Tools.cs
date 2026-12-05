@@ -26,7 +26,7 @@ namespace SignalProcessing.Core // та же «папка имён», что и 
             }
 
             // Упаковать частоту и массив в объект сигнала и вернуть его наружу
-            return new SingleChannelSignal(freq, y);
+            return new SingleChannelSignal(y, freq);
         }
 
         // Sin = сделать синусоиду
@@ -55,7 +55,7 @@ namespace SignalProcessing.Core // та же «папка имён», что и 
             }
 
             // Вернуть готовый сигнал
-            return new SingleChannelSignal(freq, y);
+            return new SingleChannelSignal(y, freq);
         }
 
         // Noise = шум. R = максимальная амплитуда (от -R до +R)
@@ -81,7 +81,7 @@ namespace SignalProcessing.Core // та же «папка имён», что и 
             }
 
             // Вернуть сигнал-шум
-            return new SingleChannelSignal(freq, y);
+            return new SingleChannelSignal(y, freq);
         }
        
         //// Summ = сложить все сигналы ПОТОЧЕЧНО (в одной точке времени)
