@@ -11,7 +11,11 @@ namespace SignalProcessing.Core
     public class OnlineFilter
     {
         private readonly int windowSize;
+
+        // Окно последних отсчётов: позволяет не пересчитывать сумму целиком.
         private readonly CircularBuffer<float> buffer;
+
+        // Скользящая сумма окна. double, чтобы ошибка округления не накапливалась.
         private double sum;
 
         /// <summary>
@@ -41,16 +45,20 @@ namespace SignalProcessing.Core
 
             float[] result = new float[data.Length];
 
+            // Пустой кусок ничего не меняет в состоянии фильтра.
             if (data.Length == 0)
                 return result;
 
+            // Пустой буфер = начало нового сигнала (после создания или Reset).
             if (buffer.Count == 0)
             {
                 float firstValue = data[0];
 
+                // Правило начала: отсчёты «до сигнала» равны первому.
                 for (int j = 0; j < windowSize - 1; j++)
                     buffer.Add(firstValue);
 
+                // Приведение к double важно: иначе сумма посчиталась бы во float.
                 sum = (double)(windowSize - 1) * firstValue;
             }
 
@@ -58,12 +66,15 @@ namespace SignalProcessing.Core
             {
                 float value = data[i];
 
+                // Если буфер полон, самый старый отсчёт будет вытеснен Add,
+                // поэтому вычитаем его из суммы ДО добавления нового.
                 if (buffer.IsFull)
                     sum -= buffer[0];
 
                 buffer.Add(value);
                 sum += value;
 
+                // Деление в double, усечение до float только в результате.
                 result[i] = (float)(sum / windowSize);
             }
 

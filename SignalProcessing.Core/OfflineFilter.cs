@@ -22,24 +22,29 @@ namespace SignalProcessing.Core
             if (data == null)
                 throw new ArgumentNullException(nameof(data));
 
+            // У чётного окна нет центрального отсчёта, поэтому разрешено только нечётное.
             if (windowSize <= 0 || windowSize % 2 == 0)
                 throw new ArgumentOutOfRangeException(nameof(windowSize),
                     "Размер окна должен быть положительным и нечётным.");
 
+            // На пустом массиве нечего фильтровать, а data[0] ниже не существует.
             if (data.Length == 0)
                 return new float[0];
 
+            // Полуширина окна: сколько отсчётов слева и справа от центрального.
             int m = (windowSize - 1) / 2;
 
+            // Расширенный массив: исходный сигнал плюс m копий краёв с каждой стороны.
+            // Так в цикле не нужно проверять границы.
             float[] extended = new float[data.Length + 2 * m];
 
             for (int i = 0; i < m; i++)
-                extended[i] = data[0];
+                extended[i] = data[0]; // слева повторяем первое значение
 
-            Array.Copy(data, 0, extended, m, data.Length);
+            Array.Copy(data, 0, extended, m, data.Length); // сам сигнал в середину
 
             for (int i = 0; i < m; i++)
-                extended[m + data.Length + i] = data[data.Length - 1];
+                extended[m + data.Length + i] = data[data.Length - 1]; // справа повторяем последнее
 
             float[] result = new float[data.Length];
 
@@ -47,12 +52,14 @@ namespace SignalProcessing.Core
             {
                 float sum = 0;
 
+                // Окно из windowSize подряд идущих элементов расширенного массива.
                 for (int j = i; j < i + windowSize; j++)
                     sum += extended[j];
 
-                result[i] = sum / windowSize;
+                result[i] = sum / windowSize; // среднее по окну
             }
 
+            // data только читался, результат — новый массив.
             return result;
         }
     }

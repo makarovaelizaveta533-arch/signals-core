@@ -12,6 +12,7 @@ namespace SignalProcessing.Core.Tests
         [Fact]
         public void Filter_Signal_OneCall_ReturnsExpected()
         {
+            // Эталон для окна 3: {1, 4/3, 2, 3, 4}.
             var filter = new OnlineFilter(3);
             float[] result = filter.Filter(new float[] { 1, 2, 3, 4, 5 });
 
@@ -21,6 +22,7 @@ namespace SignalProcessing.Core.Tests
         [Fact]
         public void Filter_TwoCalls_EqualsOneCall()
         {
+            // Свойство: результат не зависит от разбиения на куски.
             float[] expected = new OnlineFilter(3).Filter(new float[] { 1, 2, 3, 4, 5 });
 
             var filter = new OnlineFilter(3);
@@ -37,7 +39,8 @@ namespace SignalProcessing.Core.Tests
         [InlineData(100)]
         public void Filter_RandomSignal_ResultIndependentOfChunking(int chunkSize)
         {
-            var random = new Random(42);
+            // Один и тот же сигнал подаётся кусками разного размера.
+            var random = new Random(42); // фиксированный seed = воспроизводимость
             float[] data = new float[1000];
             for (int i = 0; i < data.Length; i++)
                 data[i] = (float)(random.NextDouble() * 2 - 1);
@@ -60,6 +63,7 @@ namespace SignalProcessing.Core.Tests
         [Fact]
         public void Filter_RandomSignal_MatchesOfflineWithDelay()
         {
+            // Свойство: online[i] = offline[i − m], где m = (окно − 1) / 2.
             var random = new Random(42);
             float[] data = new float[1000];
             for (int i = 0; i < data.Length; i++)
@@ -89,21 +93,23 @@ namespace SignalProcessing.Core.Tests
         {
             var filter = new OnlineFilter(3);
 
+            // Загрязняем состояние старым сигналом.
             filter.Filter(new[] { 100f, 100f, 100f });
 
             filter.Reset();
 
+            // После сброса результат как у нового фильтра.
             float[] actual = filter.Filter(
                 new[] { 1f, 2f, 3f, 4f, 5f });
 
             float[] expected =
             {
-            1f,
-            4f / 3f,
-            2f,
-            3f,
-            4f
-        };
+                1f,
+                4f / 3f,
+                2f,
+                3f,
+                4f
+            };
 
             Assert.Equal(expected.Length, actual.Length);
 
@@ -116,6 +122,7 @@ namespace SignalProcessing.Core.Tests
         [Fact]
         public void WindowSizeOne_ReturnsInputSignal()
         {
+            // Окно 1: среднее по одному элементу = сам элемент.
             var filter = new OnlineFilter(1);
 
             float[] input = { 1f, 2f, 3f, 4f, 5f };

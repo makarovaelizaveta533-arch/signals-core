@@ -18,8 +18,10 @@ namespace SignalProcessing.Core
         /// <exception cref="ArgumentException">Список пуст или частоты различаются более чем на 1e-5 Гц.</exception>
         public static SingleChannelSignal Sum(IReadOnlyList<SingleChannelSignal> signals)
         {
+            // Общая проверка: null, пустой список, null внутри, разные частоты.
             float frequency = CheckAndGetFrequency(signals);
 
+            // Длина результата = самый длинный сигнал.
             int maxLength = 0;
             foreach (SingleChannelSignal s in signals)
                 if (s.Data.Length > maxLength)
@@ -27,6 +29,8 @@ namespace SignalProcessing.Core
 
             float[] result = new float[maxLength];
 
+            // Короткий сигнал просто не доходит до конца массива —
+            // его отсутствующие значения остаются нулевыми.
             foreach (SingleChannelSignal s in signals)
                 for (int i = 0; i < s.Data.Length; i++)
                     result[i] += s.Data[i];
@@ -50,10 +54,11 @@ namespace SignalProcessing.Core
                 totalLength += s.Data.Length;
 
             float[] result = new float[totalLength];
-            int offset = 0;
+            int offset = 0; // куда писать очередной сигнал
 
             foreach (SingleChannelSignal s in signals)
             {
+                // Блочное копирование быстрее поэлементного цикла.
                 Array.Copy(s.Data, 0, result, offset, s.Data.Length);
                 offset += s.Data.Length;
             }
@@ -61,11 +66,13 @@ namespace SignalProcessing.Core
             return new SingleChannelSignal(result, frequency);
         }
 
+        // Общая валидация для обеих операций; возвращает частоту сигналов.
         private static float CheckAndGetFrequency(IReadOnlyList<SingleChannelSignal> signals)
         {
             if (signals == null)
                 throw new ArgumentNullException(nameof(signals));
 
+            // Пустой список: нельзя взять signals[0] для частоты.
             if (signals.Count == 0)
                 throw new ArgumentException("Список сигналов пуст.", nameof(signals));
 
@@ -75,6 +82,7 @@ namespace SignalProcessing.Core
 
             float frequency = signals[0].Frequency;
 
+            // Допуск 1e-5 Гц: float неточен, но реальные частоты различаются сильно.
             foreach (SingleChannelSignal s in signals)
                 if (Math.Abs(s.Frequency - frequency) > 1e-5f)
                     throw new ArgumentException(

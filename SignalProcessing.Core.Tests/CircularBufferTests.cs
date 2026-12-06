@@ -16,14 +16,15 @@ namespace SignalProcessing.Core.Tests
             var buffer = new CircularBuffer<int>(3);
             for (int i = 1; i <= 5; i++)
                 buffer.Add(i);
+            // После переполнения хранятся три последних, в логическом порядке.
             Assert.Equal(3, buffer.Count);
             Assert.Equal(new[] { 3, 4, 5 }, buffer.ToArray());
-            Assert.Equal(3, buffer[0]);
-            Assert.Equal(5, buffer[2]);
+            Assert.Equal(3, buffer[0]); // 0 = самый старый
+            Assert.Equal(5, buffer[2]); // Count-1 = самый новый
         }
         [Theory]
         [InlineData(-1)]
-        [InlineData(2)]
+        [InlineData(2)] // меньше ёмкости (5), но не меньше Count (2) — это и проверяется
         public void Indexer_OutOfRange_Throws(int index)
         {
             var buffer = new CircularBuffer<int>(5);
@@ -36,6 +37,7 @@ namespace SignalProcessing.Core.Tests
         {
             var buffer = new CircularBuffer<int>(4);
 
+            // Новый буфер пуст, но ёмкость уже задана.
             Assert.Equal(4, buffer.Capacity);
             Assert.Equal(0, buffer.Count);
             Assert.False(buffer.IsFull);
@@ -50,6 +52,7 @@ namespace SignalProcessing.Core.Tests
             buffer.Add(10);
             buffer.Add(20);
 
+            // Порядок от старого к новому.
             Assert.Equal(2, buffer.Count);
             Assert.False(buffer.IsFull);
             Assert.Equal(new[] { 10, 20 }, buffer.ToArray());
@@ -65,6 +68,7 @@ namespace SignalProcessing.Core.Tests
             buffer.Add(3);
             buffer.Add(4);
 
+            // Ровно Capacity элементов = буфер полон.
             Assert.Equal(4, buffer.Count);
             Assert.True(buffer.IsFull);
             Assert.Equal(new[] { 1, 2, 3, 4 }, buffer.ToArray());
@@ -79,6 +83,7 @@ namespace SignalProcessing.Core.Tests
             buffer.Add(2);
             buffer.Add(3);
 
+            // Ёмкость 1: каждый новый элемент вытесняет предыдущий.
             Assert.Equal(1, buffer.Count);
             Assert.True(buffer.IsFull);
             Assert.Equal(new[] { 3 }, buffer.ToArray());
@@ -95,6 +100,7 @@ namespace SignalProcessing.Core.Tests
                 buffer.Add(i);
             }
 
+            // Хранятся ровно последние семь чисел.
             Assert.Equal(7, buffer.Count);
             Assert.True(buffer.IsFull);
             Assert.Equal(
@@ -116,6 +122,7 @@ namespace SignalProcessing.Core.Tests
             buffer.Clear();
             buffer.Add(100);
 
+            // После Clear буфер ведёт себя как новый.
             Assert.Equal(1, buffer.Count);
             Assert.False(buffer.IsFull);
             Assert.Equal(100, buffer[0]);
@@ -127,6 +134,7 @@ namespace SignalProcessing.Core.Tests
         [InlineData(-1)]
         public void ConstructorWithInvalidCapacity_ThrowsException(int capacity)
         {
+            // Ёмкость обязана быть положительной.
             Assert.Throws<ArgumentOutOfRangeException>(
                 () => new CircularBuffer<int>(capacity));
         }

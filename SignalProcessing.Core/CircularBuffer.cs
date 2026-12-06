@@ -9,8 +9,13 @@ namespace SignalProcessing.Core
     /// <typeparam name="T">Тип элементов.</typeparam>
     public sealed class CircularBuffer<T>
     {
+        // Массив фиксированной длины, создаётся один раз в конструкторе.
         private readonly T[] buffer;
+
+        // Физический индекс самого старого элемента в массиве.
         private int start;
+
+        // Сколько элементов хранится сейчас (от 0 до Capacity).
         private int count;
 
         /// <summary>
@@ -48,13 +53,17 @@ namespace SignalProcessing.Core
         /// <param name="item">Добавляемый элемент.</param>
         public void Add(T item)
         {
+            // Никаких сдвигов: новые элементы пишутся по кругу за O(1).
             if (IsFull)
             {
+                // Самый старый элемент будет вытеснен, поэтому новый пишем на его место,
+                // а началом становится следующий по кругу (остаток от деления).
                 buffer[start] = item;
                 start = (start + 1) % Capacity;
             }
             else
             {
+                // Место после последнего элемента; % Capacity заворачивает индекс.
                 buffer[(start + count) % Capacity] = item;
                 count++;
             }
@@ -69,6 +78,7 @@ namespace SignalProcessing.Core
         {
             get
             {
+                // Сравнение с Count, а не с Capacity: ячейка может быть свободна.
                 if (index < 0 || index >= Count)
                     throw new ArgumentOutOfRangeException(nameof(index));
 
@@ -82,6 +92,7 @@ namespace SignalProcessing.Core
         /// <returns>Новый массив; изменение массива не влияет на буфер.</returns>
         public T[] ToArray()
         {
+            // Копия в логическом порядке: изменение результата не портит буфер.
             T[] result = new T[Count];
 
             for (int i = 0; i < Count; i++)
@@ -95,6 +106,8 @@ namespace SignalProcessing.Core
         /// </summary>
         public void Clear()
         {
+            // Обнуляем ячейки (для ссылочных типов это освобождает ссылки),
+            // затем сбрасываем индекс начала и счётчик.
             Array.Clear(buffer, 0, buffer.Length);
             start = 0;
             count = 0;

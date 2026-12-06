@@ -24,9 +24,12 @@ namespace SignalProcessing.Core
         /// </exception>
         public SignalMarker(int sampleIndex, CrossingDirection direction)
         {
+            // Отсчёты нумеруются с нуля: отрицательного индекса не существует.
             if (sampleIndex < 0)
                 throw new ArgumentOutOfRangeException(nameof(sampleIndex));
 
+            // enum в C# хранится как число, поэтому (CrossingDirection)42 компилируется.
+            // IsDefined отсекает значения, которых нет среди Up/Down.
             if (!Enum.IsDefined(typeof(CrossingDirection), direction))
                 throw new ArgumentOutOfRangeException(nameof(direction));
 

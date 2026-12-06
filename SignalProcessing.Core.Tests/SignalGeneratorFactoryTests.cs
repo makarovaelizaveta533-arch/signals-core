@@ -5,6 +5,7 @@ namespace SignalProcessing.Core.Tests
 {
     public class SignalGeneratorFactoryTests
     {
+        // Заглушка: наследник GeneratorParameters без ветви в фабрике.
         private sealed class FakeParameters : GeneratorParameters { }
 
         [Fact]
@@ -14,6 +15,7 @@ namespace SignalProcessing.Core.Tests
 
             ISignalGenerator generator = SignalGeneratorFactory.Create(parameters);
 
+            // Точный тип, а не просто «реализует интерфейс».
             Assert.IsType<SineGenerator>(generator);
         }
 
@@ -38,6 +40,7 @@ namespace SignalProcessing.Core.Tests
         [Fact]
         public void Create_Null_ThrowsArgumentNullException()
         {
+            // null обрабатывается отдельно от switch с шаблонами типов.
             Assert.Throws<ArgumentNullException>(
                 () => SignalGeneratorFactory.Create(null));
         }
@@ -45,6 +48,7 @@ namespace SignalProcessing.Core.Tests
         [Fact]
         public void Create_UnsupportedParameters_ThrowsNotSupportedException()
         {
+            // Неподдерживаемый тип: не null, но и не известный фабрике.
             Assert.Throws<NotSupportedException>(
                 () => SignalGeneratorFactory.Create(new FakeParameters()));
         }

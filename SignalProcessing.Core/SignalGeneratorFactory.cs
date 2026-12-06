@@ -16,11 +16,15 @@ namespace SignalProcessing.Core
         /// <exception cref="NotSupportedException">Тип параметров не поддерживается фабрикой.</exception>
         public static ISignalGenerator Create(GeneratorParameters parameters)
         {
+            // Проверка до switch: шаблон типа не совпадает с null,
+            // и без неё null попал бы в default.
             if (parameters == null)
                 throw new ArgumentNullException(nameof(parameters));
 
+            // Единственное место в решении, где встречается new для генераторов.
             switch (parameters)
             {
+                // Шаблон типа: проверяет тип И объявляет переменную нужного типа.
                 case SineParameters sine:
                     return new SineGenerator(sine.Period, sine.Phase, sine.Amplitude);
                 case LineParameters line:
@@ -28,6 +32,7 @@ namespace SignalProcessing.Core
                 case NoiseParameters noise:
                     return new NoiseGenerator(noise.Range);
                 default:
+                    // Исключение, а не null: ошибка видна сразу и с именем типа.
                     throw new NotSupportedException(
                         $"Неподдерживаемый тип параметров: {parameters.GetType().Name}");
             }

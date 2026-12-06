@@ -23,10 +23,14 @@ namespace SignalProcessing.Core
             float range,
             Func<Random> randomFactory = null)
         {
+            // Отрицательный размах перевернул бы отрезок [-range, range].
             if (range < 0)
                 throw new ArgumentOutOfRangeException(nameof(range), "Размах шума не может быть отрицательным.");
 
             this.range = range;
+
+            // Внешняя фабрика делает тесты воспроизводимыми: () => new Random(42).
+            // null = источник по умолчанию.
             random = randomFactory == null
                 ? new Random()
                 : randomFactory();
@@ -43,6 +47,7 @@ namespace SignalProcessing.Core
 
             for (int i = 0; i < data.Length; i++)
             {
+                // NextDouble() из [0, 1) → 2*v−1 из [−1, 1) → умножение даёт [−range, range).
                 data[i] = (float)(
                     (2.0 * random.NextDouble() - 1.0) * range);
             }

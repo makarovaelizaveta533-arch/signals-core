@@ -8,6 +8,7 @@ namespace SignalProcessing.Core.Tests
         [Fact]
         public void Constructor_NullData_ThrowsArgumentNullException()
         {
+            // Проверяется и тип исключения, и имя параметра data.
             Assert.Throws<ArgumentNullException>("data",
                 () => new SingleChannelSignal(null, 100f));
         }

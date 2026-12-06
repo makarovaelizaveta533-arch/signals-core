@@ -12,7 +12,7 @@ namespace SignalProcessing.Core.Tests
         [Fact]
         public void Filter_ConstantSignal_ReturnsSameConstant()
         {
-            // Arrange
+            // Arrange: свойство алгоритма — константа не меняется.
             float[] data = { 5, 5, 5, 5, 5 };
             // Act
             float[] result = OfflineFilter.Filter(data, 3);
@@ -25,6 +25,7 @@ namespace SignalProcessing.Core.Tests
         [Fact]
         public void Filter_LinearSignal_Window3_ReturnsExpected()
         {
+            // Ручной расчёт: края расширяются крайними значениями.
             float[] data = { 1, 2, 3, 4, 5 };
             float[] result = OfflineFilter.Filter(data, 3);
 
@@ -34,6 +35,7 @@ namespace SignalProcessing.Core.Tests
         [Fact]
         public void Filter_Impulse_Window3_ReturnsExpected()
         {
+            // Импульс размазывается на три точки по 1/3, на краях — нули.
             float[] data = { 0, 0, 0, 1, 0, 0, 0 };
             float[] result = OfflineFilter.Filter(data, 3);
 
@@ -45,6 +47,7 @@ namespace SignalProcessing.Core.Tests
         [Fact]
         public void Filter_WindowSize1_ReturnsCopyNotSameObject()
         {
+            // Окно 1 = значения те же, но объект массива обязан быть новым.
             float[] data = { 1, 2, 3, 4, 5 };
             float[] result = OfflineFilter.Filter(data, 1);
 
@@ -55,10 +58,11 @@ namespace SignalProcessing.Core.Tests
         [Theory]
         [InlineData(0)]
         [InlineData(-1)]
-        [InlineData(4)]
+        [InlineData(4)] // чётное окно тоже недопустимо
         public void Filter_InvalidWindowSize_ThrowsArgumentOutOfRangeException(int windowSize)
         {
             float[] data = { 1, 2, 3 };
+            // Второй аргумент Assert.Throws проверяет имя параметра.
             Assert.Throws<ArgumentOutOfRangeException>("windowSize",
                 () => OfflineFilter.Filter(data, windowSize));
         }
@@ -79,6 +83,3 @@ namespace SignalProcessing.Core.Tests
         }
     }
 }
-
-
-

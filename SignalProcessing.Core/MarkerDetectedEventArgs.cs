@@ -29,17 +29,23 @@ namespace SignalProcessing.Core
         public MarkerDetectedEventArgs(
             SingleChannelSignal signal, SignalMarker marker)
         {
+            // Проверяем null сразу: ниже читаются signal.Data и marker.SampleIndex.
             if (signal == null)
                 throw new ArgumentNullException(nameof(signal));
 
             if (marker == null)
                 throw new ArgumentNullException(nameof(marker));
 
+            // Индекс маркера должен существовать в сигнале, иначе упало бы Data[...].
+            // Проверка заранее даёт исключение с понятным именем marker.
             if (marker.SampleIndex >= signal.Data.Length)
                 throw new ArgumentOutOfRangeException(nameof(marker));
 
             Signal = signal;
             Marker = marker;
+
+            // Время и значение считаются один раз здесь, чтобы обработчики окна
+            // не повторяли формулы. Деление int / float даёт вещественный результат.
             Time = marker.SampleIndex / signal.Frequency;
             Value = signal.Data[marker.SampleIndex];
         }

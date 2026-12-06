@@ -11,37 +11,34 @@ namespace SignalProcessing.Core
     /// </summary>
     public static class SingleChannelSignalReader
     {
-        /// <summary>
-        /// Читает сигнал из файла.
-        /// </summary>
-        /// <param name="filePath">Путь к текстовому файлу сигнала.</param>
-        /// <returns>Сигнал с частотой из первой строки и значениями из последующих строк.</returns>
-        /// <exception cref="InvalidDataException">
-        /// Файл пуст, частота не является числом или не положительна, либо какое-то значение
-        /// не является числом. Сообщение содержит номер строки с ошибкой.
-        /// </exception>
         public static SingleChannelSignal Read(string filePath)
         {
+            // using гарантирует закрытие файла даже при исключении.
             using (StreamReader reader = new StreamReader(filePath))
             {
                 string freqLine = reader.ReadLine();
 
+                // null = строки нет: файл пуст.
                 if (freqLine == null)
                     throw new InvalidDataException("Строка 1: файл пуст, ожидалась частота квантования.");
 
+                // TryParse не бросает исключение: сами выбираем тип и текст ошибки.
+                // InvariantCulture: точка как разделитель
                 if (!float.TryParse(freqLine, NumberStyles.Float, CultureInfo.InvariantCulture, out float frequency))
                     throw new InvalidDataException($"Строка 1: некорректная частота '{freqLine}'.");
 
                 if (frequency <= 0)
                     throw new InvalidDataException($"Строка 1: частота должна быть положительной, получено '{freqLine}'.");
 
+                // Длина файла заранее неизвестна, поэтому List, а не массив.
                 var values = new List<float>();
                 int lineNumber = 1;
                 string line;
 
+                // Присваивание в условии: читаем строку и сразу проверяем на конец файла.
                 while ((line = reader.ReadLine()) != null)
                 {
-                    lineNumber++;
+                    lineNumber++; // частота была строкой 1, первое значение = строка 2
 
                     if (!float.TryParse(line, NumberStyles.Float, CultureInfo.InvariantCulture, out float value))
                         throw new InvalidDataException($"Строка {lineNumber}: некорректное значение '{line}'.");
@@ -49,6 +46,7 @@ namespace SignalProcessing.Core
                     values.Add(value);
                 }
 
+                // ToArray копирует список в обычный массив.
                 return new SingleChannelSignal(values.ToArray(), frequency);
             }
         }

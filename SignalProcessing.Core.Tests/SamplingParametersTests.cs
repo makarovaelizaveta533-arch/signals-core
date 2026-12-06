@@ -10,6 +10,7 @@ namespace SignalProcessing.Core.Tests
         {
             var sampling = new SamplingParameters(100, 2);
 
+            // Проверяется вычисляемое свойство, а не входной параметр.
             Assert.Equal(200, sampling.SampleCount);
             Assert.Equal(100f, sampling.SamplingRate);
             Assert.Equal(2f, sampling.Duration);
@@ -20,6 +21,7 @@ namespace SignalProcessing.Core.Tests
         [InlineData(-1)]
         public void Constructor_NonPositiveRate_Throws(int samplingRate)
         {
+            // Имя параметра в исключении должно указывать на samplingRate.
             Assert.Throws<ArgumentOutOfRangeException>(
                 "samplingRate",
                 () => new SamplingParameters(samplingRate, 1));
@@ -40,6 +42,7 @@ namespace SignalProcessing.Core.Tests
         {
             var sampling = new SamplingParameters(100, 2);
 
+            // Вещественное сравнение с допуском.
             Assert.Equal(0.25f, sampling.TimeAt(25), 1e-6f);
         }
     }

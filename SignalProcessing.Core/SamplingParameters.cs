@@ -27,6 +27,8 @@ namespace SignalProcessing.Core
         /// </exception>
         public SamplingParameters(float samplingRate, float duration)
         {
+            // NaN и бесконечность проверяются отдельно: NaN <= 0 ложно,
+            // и без проверки он прошёл бы дальше молча.
             if (samplingRate <= 0 ||
                 float.IsNaN(samplingRate) ||
                 float.IsInfinity(samplingRate))
@@ -49,6 +51,7 @@ namespace SignalProcessing.Core
             Duration = duration;
 
             // Число отсчётов за указанную длительность; дробная часть отбрасывается.
+            // Усечение гарантирует, что последний отсчёт не выходит за длительность.
             SampleCount = (int)(SamplingRate * Duration);
         }
 
@@ -60,11 +63,13 @@ namespace SignalProcessing.Core
         /// <exception cref="ArgumentOutOfRangeException">index меньше 0 или не меньше SampleCount.</exception>
         public float TimeAt(int index)
         {
+            // Защита от выхода за границы сигнала.
             if (index < 0 || index >= SampleCount)
             {
                 throw new ArgumentOutOfRangeException(nameof(index));
             }
 
+            // int / float = вещественное деление: 25 / 100 = 0.25, а не 0.
             return index / SamplingRate;
         }
     }

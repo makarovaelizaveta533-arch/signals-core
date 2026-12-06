@@ -1,58 +1,67 @@
-﻿using System; // EventHandler, EventArgs — система событий C#
+﻿using System; // EventHandler, EventArgs
 
 namespace SignalProcessing.Core
 {
-    // SingleChannelRangeAnalyzer = искатель «зашкалов»
-    // Зашкал = кусок, где значение < min ИЛИ значение > max
+    /// <summary>
+    /// Ищет участки, где сигнал выходит за допустимый диапазон [min, max],
+    /// и уведомляет подписчиков через событие OutOfRangeDetected.
+    /// </summary>
     public class SingleChannelRangeAnalyzer
     {
         private float min;       // нижняя граница нормы
         private float max;       // верхняя граница нормы
-        private int minDuration; // минимальная длина зашкала в точках
+        private int minDuration; // минимальная длина участка в отсчётах
 
-        // event = «колокольчик». Кто подписался (+ =), того вызовут при находке
-        // OutOfRangeEventArgs = коробочка с StartIndex и EndIndex
+        /// <summary>
+        /// Событие о найденном участке выхода за диапазон.
+        /// </summary>
+        // event: снаружи можно только подписаться (+=) или отписаться (-=).
         public event EventHandler<OutOfRangeEventArgs> OutOfRangeDetected;
 
-        // Конструктор: new SingleChannelRangeAnalyzer(min, max, мин_длина)
+        /// <summary>
+        /// Создаёт анализатор с границами диапазона и минимальной длиной участка.
+        /// </summary>
+        /// <param name="min">Нижняя граница диапазона.</param>
+        /// <param name="max">Верхняя граница диапазона.</param>
+        /// <param name="minDurationSamples">Минимальная длина участка в отсчётах.</param>
         public SingleChannelRangeAnalyzer(float min, float max, int minDurationSamples)
         {
-            this.min = min;                         // сохранить нижнюю границу
-            this.max = max;                         // сохранить верхнюю границу
-            this.minDuration = minDurationSamples;  // сохранить мин. длину
+            // this: слева поле, справа параметр с тем же именем.
+            this.min = min;
+            this.max = max;
+            this.minDuration = minDurationSamples;
         }
 
-        // Analyze = пробежать по массиву data и найти все зашкалы
+        /// <summary>
+        /// Ищет участки выхода за диапазон в массиве значений.
+        /// </summary>
+        /// <param name="data">Значения сигнала.</param>
         public void Analyze(float[] data)
         {
-            int i = 0; // текущий индекс точки
+            int i = 0;
 
-            // while = цикл «пока условие истинно»
             while (i < data.Length)
             {
-                // || значит ИЛИ. Если точка ниже min ИЛИ выше max — это выход за диапазон
+                // Строгие неравенства: значение на границе считается нормой.
                 if (data[i] < min || data[i] > max)
                 {
-                    int start = i; // запомнили начало зашкала
+                    int start = i; // начало «плохого» участка
 
-                    // Внутренний while: идём вперёд, пока зашкал продолжается
+                    // Проскакиваем весь непрерывный участок целиком.
                     while (i < data.Length && (data[i] < min || data[i] > max))
-                        i++; // шаг на следующую точку
+                        i++;
 
-                    // end = последняя плохая точка (i уже на хорошей или за концом массива)
-                    int end = i - 1;
+                    int end = i - 1; // i уже на первой хорошей точке или за концом
 
-                    // Длина куска = end - start + 1. Если >= minDuration — сообщаем
+                    // Длина участка: end − start шагов, но точек на одну больше.
                     if (end - start + 1 >= minDuration)
-                        // ?.Invoke = вызвать событие, НО только если кто-то подписан
-                        // this = мы сами (анализатор). new OutOfRangeEventArgs = данные
+                        // ?.Invoke: без подписчиков событие null, вызов пропускается.
                         OutOfRangeDetected?.Invoke(this,
                             new OutOfRangeEventArgs(start, end));
                 }
                 else
                 {
-                    // Точка в норме — просто идём дальше
-                    i++;
+                    i++; // точка в норме — идём дальше
                 }
             }
         }

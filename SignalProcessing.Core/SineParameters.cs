@@ -12,6 +12,7 @@ namespace SignalProcessing.Core
         public float Phase { get; set; }
 
         /// <summary>Масштабирующий коэффициент (амплитуда).</summary>
+        // Валидация периода выполняется в SineGenerator: класс-данные её не делает.
         public float Amplitude { get; set; }
     }
 }

@@ -11,6 +11,8 @@ namespace SignalProcessing.Core
         /// <summary>
         /// Событие о найденном пересечении порога. Генерируется ровно один раз на каждый маркер.
         /// </summary>
+        // Паттерн Observer: источник не знает подписчиков, только рассылает уведомления.
+        // Подписка снаружи возможна лишь через += и -=.
         public event EventHandler<MarkerDetectedEventArgs> MarkerDetected;
 
         /// <summary>
@@ -26,13 +28,14 @@ namespace SignalProcessing.Core
             if (signal == null)
                 throw new ArgumentNullException(nameof(signal));
 
+            // С NaN любое сравнение ложно, пересечения пропали бы молча.
             if (float.IsNaN(threshold) || float.IsInfinity(threshold))
                 throw new ArgumentOutOfRangeException(
                     nameof(threshold),
                     "Порог не может быть NaN или бесконечностью.");
 
-            // Проверяем весь сигнал до анализа, чтобы при некорректных данных
-            // не сгенерировать ни одного события.
+            // Проверяем ВЕСЬ сигнал до анализа: иначе часть событий успела бы
+            // уйти подписчикам до обнаружения некорректного значения.
             for (int i = 0; i < signal.Data.Length; i++)
             {
                 if (float.IsNaN(signal.Data[i]) || float.IsInfinity(signal.Data[i]))
@@ -41,10 +44,15 @@ namespace SignalProcessing.Core
                         nameof(signal));
             }
 
+            // i начинается с 1: пересечение определяется парой соседних отсчётов,
+            // и первому из них не с чем сравниваться.
             for (int i = 1; i < signal.Data.Length; i++)
             {
+                // nullable хранит и «пересечения нет» (null), и конкретное направление.
                 CrossingDirection? direction = null;
 
+                // Равенство порогу относится к верхней области (>=), поэтому
+                // плато на уровне порога не даёт повторных событий.
                 if (signal.Data[i - 1] < threshold && signal.Data[i] >= threshold)
                     direction = CrossingDirection.Up;
                 else if (signal.Data[i - 1] >= threshold && signal.Data[i] < threshold)
@@ -53,6 +61,10 @@ namespace SignalProcessing.Core
                 if (direction.HasValue)
                 {
                     var marker = new SignalMarker(i, direction.Value);
+
+                    // ?.Invoke: без подписчиков событие равно null, и вызов просто
+                    // пропускается — анализ работает и в одиночку.
+                    // Событие рассылается сразу, по мере обнаружения.
                     MarkerDetected?.Invoke(this, new MarkerDetectedEventArgs(signal, marker));
                 }
             }

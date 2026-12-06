@@ -12,7 +12,10 @@ namespace SignalProcessing.Core.Tests
 
             SingleChannelSignal signal = generator.Generate(sampling);
 
+            // Длина обязана совпадать с числом отсчётов.
             Assert.Equal(sampling.SampleCount, signal.Data.Length);
+
+            // Каждая точка сравнивается с независимо посчитанной формулой 2t + 1.
             for (int i = 0; i < signal.Data.Length; i++)
             {
                 float t = sampling.TimeAt(i);

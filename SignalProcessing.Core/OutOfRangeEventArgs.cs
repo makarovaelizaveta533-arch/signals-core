@@ -1,22 +1,30 @@
-﻿using System; // EventArgs = стандартный базовый класс для данных события
+﻿using System;
 
 namespace SignalProcessing.Core
 {
-    // OutOfRangeEventArgs = данные, которые летят вместе с событием «нашли зашкал»
-    // : EventArgs = наследуемся от стандартного класса событий C#
+    /// <summary>
+    /// Данные события о выходе сигнала за допустимый диапазон: индексы начала и конца участка.
+    /// </summary>
+    // Наследуется от EventArgs: стандартное требование для данных события.
     public class OutOfRangeEventArgs : EventArgs
     {
-        // StartIndex = номер первой плохой точки в массиве. get = только читать
+        /// <summary>Индекс первой точки участка.</summary>
+        // Только чтение: данные события не меняются после создания.
         public int StartIndex { get; }
 
-        // EndIndex = номер последней плохой точки в массиве. get = только читать
+        /// <summary>Индекс последней точки участка.</summary>
         public int EndIndex { get; }
 
-        // Конструктор: new OutOfRangeEventArgs(начало, конец)
+        /// <summary>
+        /// Создаёт данные события.
+        /// </summary>
+        /// <param name="startIndex">Индекс первой точки участка.</param>
+        /// <param name="endIndex">Индекс последней точки участка.</param>
         public OutOfRangeEventArgs(int startIndex, int endIndex)
         {
-            StartIndex = startIndex; // сохранить начало
-            EndIndex = endIndex;     // сохранить конец
+            // Проверок нет: значения формирует сам анализатор, где они корректны по построению.
+            StartIndex = startIndex;
+            EndIndex = endIndex;
         }
     }
 }

@@ -13,6 +13,7 @@ namespace SignalProcessing.Core.Tests
 
             SingleChannelSignal result = SignalOperations.Sum(new SingleChannelSignal[] { a, b });
 
+            // Частота исходных сохраняется, короткий сигнал = нули.
             Assert.Equal(100f, result.Frequency, 1e-5f);
             AssertSignal.Equal(new float[] { 11, 22, 3 }, result.Data);
         }
@@ -38,6 +39,7 @@ namespace SignalProcessing.Core.Tests
             var ex = Assert.Throws<ArgumentException>(() =>
                 SignalOperations.Sum(new SingleChannelSignal[] { a, b }));
 
+            // Сообщение обязано называть обе частоты.
             Assert.Contains("100", ex.Message);
             Assert.Contains("200", ex.Message);
         }

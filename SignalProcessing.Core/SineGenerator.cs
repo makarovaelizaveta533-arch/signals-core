@@ -7,6 +7,7 @@ namespace SignalProcessing.Core
     /// </summary>
     public sealed class SineGenerator : ISignalGenerator
     {
+        // readonly: параметры не меняются после создания, генератор без состояния.
         private readonly float period;
         private readonly float phase;
         private readonly float amplitude;
@@ -20,10 +21,11 @@ namespace SignalProcessing.Core
         /// <exception cref="ArgumentOutOfRangeException">period не положителен.</exception>
         public SineGenerator(float period, float phase, float amplitude)
         {
+            // Нулевой или отрицательный период делает формулу бессмысленной.
             if (period <= 0)
                 throw new ArgumentOutOfRangeException(nameof(period), "Период должен быть положительным.");
 
-            this.period = period;
+            this.period = period; // this: слева поле, справа параметр
             this.phase = phase;
             this.amplitude = amplitude;
         }
@@ -41,6 +43,8 @@ namespace SignalProcessing.Core
             {
                 float t = sampling.TimeAt(i);
 
+                // 2π/period = угловая частота; (t − phase) сдвигает сигнал во времени.
+                // Math.Sin работает в double, приводим результат к float один раз.
                 data[i] = amplitude *
                     (float)Math.Sin(
                         2.0 * Math.PI / period * (t - phase));

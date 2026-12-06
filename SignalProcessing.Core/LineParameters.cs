@@ -3,6 +3,8 @@ namespace SignalProcessing.Core
     /// <summary>
     /// Параметры генератора прямой.
     /// </summary>
+    // sealed: законченный набор данных, наследование не предполагается.
+    // { get; set; }: значения заполняются из полей ввода после создания объекта.
     public sealed class LineParameters : GeneratorParameters
     {
         /// <summary>Наклон прямой (единиц сигнала в секунду).</summary>
