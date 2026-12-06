@@ -4,7 +4,9 @@ namespace SignalProcessing.Core
 {
     /// <summary>
     /// Параметры дискретизации: частота квантования и длительность сигнала.
-    /// Класс неизменяемый: все свойства доступны только для чтения.
+    /// Генераторы создают сигнал «с нуля», у них ещё нет ни данных, ни объекта сигнала. Им нужно знать только, сколько отсчётов и с каким шагом времени. 
+    /// SamplingParameters — форма заказа: «200 штук, шаг 1/100 секунды».
+    /// SingleChannelSignal — сами 200 изготовленных деталей с шагом между ними.
     /// </summary>
     public sealed class SamplingParameters
     {
@@ -17,18 +19,11 @@ namespace SignalProcessing.Core
         /// <summary>Число отсчётов: целая часть произведения частоты на длительность.</summary>
         public int SampleCount { get; }
 
-        /// <summary>
-        /// Создаёт параметры дискретизации.
-        /// </summary>
         /// <param name="samplingRate">Частота квантования, Гц. Должна быть положительной.</param>
         /// <param name="duration">Длительность, с. Должна быть положительной.</param>
-        /// <exception cref="ArgumentOutOfRangeException">
-        /// samplingRate или duration не положительны (включая NaN и бесконечность).
-        /// </exception>
         public SamplingParameters(float samplingRate, float duration)
         {
-            // NaN и бесконечность проверяются отдельно: NaN <= 0 ложно,
-            // и без проверки он прошёл бы дальше молча.
+            // проверка NaN и бесконечность проверяются 
             if (samplingRate <= 0 ||
                 float.IsNaN(samplingRate) ||
                 float.IsInfinity(samplingRate))
@@ -55,12 +50,6 @@ namespace SignalProcessing.Core
             SampleCount = (int)(SamplingRate * Duration);
         }
 
-        /// <summary>
-        /// Момент времени отсчёта, с.
-        /// </summary>
-        /// <param name="index">Индекс отсчёта (от 0 до SampleCount − 1).</param>
-        /// <returns>Время index / SamplingRate в секундах от начала сигнала.</returns>
-        /// <exception cref="ArgumentOutOfRangeException">index меньше 0 или не меньше SampleCount.</exception>
         public float TimeAt(int index)
         {
             // Защита от выхода за границы сигнала.

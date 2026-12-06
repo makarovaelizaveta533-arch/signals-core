@@ -3,7 +3,7 @@
 namespace SignalProcessing.Core
 {
     /// <summary>
-    /// Генератор белого шума: равномерно распределённые значения на отрезке [−range, range].
+    /// Генератор белого шума: равномерно распределённые значения на отрезке [−range, range]
     /// </summary>
     public sealed class NoiseGenerator : ISignalGenerator
     {

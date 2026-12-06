@@ -11,7 +11,7 @@ namespace SignalProcessing.Core
     {
         public static void Write(SingleChannelSignal signal, string filePath)
         {
-            // Проверки до открытия файла: не создаём его, если запись невозможна.
+            // Проверки до открытия файла: не создаём его, если запись невозможна
             // Сигнал для записи не существует
             // Путь к файлу отсутствует
             if (signal == null)

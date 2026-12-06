@@ -1,7 +1,7 @@
 namespace SignalProcessing.Core
 {
     /// <summary>
-    /// Параметры генератора белого шума.
+    /// Параметры генератора белого шума
     /// </summary>
     public sealed class NoiseParameters : GeneratorParameters
     {

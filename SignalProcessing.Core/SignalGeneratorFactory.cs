@@ -8,7 +8,7 @@ namespace SignalProcessing.Core
     public static class SignalGeneratorFactory
     {
         /// <summary>
-        /// Создаёт генератор для переданных параметров.
+        /// фабрика — это выбор: какой класс генератора создать по типу параметров.
         /// </summary>
         /// <param name="parameters">Параметры конкретного типа сигнала.</param>
         /// <returns>Генератор, реализующий <see cref="ISignalGenerator"/>.</returns>

@@ -4,6 +4,8 @@ namespace SignalProcessing.Core
 {
     /// <summary>
     /// Генератор синусоиды: y(t) = amplitude * sin(2π / period * (t − phase)).
+    /// MainWindow собирает ввод → фабрика выбирает генератор → 
+    /// генератор считает синус по SamplingParameters → SingleChannelSignal хранит результат → TimeTick нужен только для отрисовки.
     /// </summary>
     public sealed class SineGenerator : ISignalGenerator
     {

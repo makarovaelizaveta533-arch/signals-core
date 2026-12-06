@@ -1,7 +1,7 @@
 namespace SignalProcessing.Core
 {
     /// <summary>
-    /// Параметры генератора синусоиды.
+    /// Параметры генератора синусоиды
     /// </summary>
     public sealed class SineParameters : GeneratorParameters
     {

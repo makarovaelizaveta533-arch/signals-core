@@ -55,7 +55,6 @@ namespace SignalProcessing.Core
 
                     // Длина участка: end − start шагов, но точек на одну больше.
                     if (end - start + 1 >= minDuration)
-                        // ?.Invoke: без подписчиков событие null, вызов пропускается.
                         OutOfRangeDetected?.Invoke(this,
                             new OutOfRangeEventArgs(start, end));
                 }

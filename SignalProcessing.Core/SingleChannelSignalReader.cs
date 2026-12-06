@@ -18,7 +18,7 @@ namespace SignalProcessing.Core
             {
                 string freqLine = reader.ReadLine();
 
-                // null = строки нет: файл пуст.
+                // null = строки нет: файл пуст
                 if (freqLine == null)
                     throw new InvalidDataException("Строка 1: файл пуст, ожидалась частота квантования.");
 

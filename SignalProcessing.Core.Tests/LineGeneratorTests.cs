@@ -1,7 +1,18 @@
+using System.Security.Policy;
 using Xunit;
 
 namespace SignalProcessing.Core.Tests
 {
+    /// <summary>
+    /// выявляет Неверная формула: k*t − b, k + t*b, забыт k или b
+    /// Индекс i вместо времени t
+    /// Неверный перевод времени: i* Frequency
+    /// Целочисленное деление: i / (int) Frequency
+    /// Неверная длина массива(off-by-one в цикле)
+    /// Пустой/нулевой массив(не заполнены значения)
+    /// Регрессия при изменении TimeAt или генератора
+    /// Неверный порядок коэффициентов(b* t + k)
+    /// </summary>
     public class LineGeneratorTests
     {
         [Fact]
