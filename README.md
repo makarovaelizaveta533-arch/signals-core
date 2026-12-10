@@ -11,6 +11,32 @@
 
 Требуемая версия .NET Framework: **4.8**.
 
+## Анализ пересечений порога
+
+`ThresholdAnalyzer` ищет моменты, когда сигнал переходит относительно заданного порога:
+
+- **вверх** (`CrossingDirection.Up`) — было `< threshold`, стало `>= threshold`;
+- **вниз** (`CrossingDirection.Down`) — было `>= threshold`, стало `< threshold`.
+
+Значение, равное порогу, относится к верхней области, поэтому плато на уровне порога не создаёт повторных событий. Первый отсчёт сам по себе не анализируется.
+
+На каждый найденный маркер анализатор вызывает событие `MarkerDetected` и передаёт `MarkerDetectedEventArgs`:
+
+- `Marker.SampleIndex` — номер отсчёта;
+- `Marker.Direction` — направление;
+- `Time` — время отсчёта в секундах (`SampleIndex / Frequency`);
+- `Value` — значение сигнала в этом отсчёте.
+
+```csharp
+var analyzer = new ThresholdAnalyzer();
+analyzer.MarkerDetected += (sender, e) =>
+    Console.WriteLine($"{e.Time:F3} с, {e.Value}, {e.Marker.Direction}");
+
+analyzer.Analyze(signal, threshold: 0.5f);
+```
+
+Анализатор не хранит состояние между вызовами, не изменяет сигнал и не зависит от WPF/ScottPlot. Без подписчиков анализ выполняется, но не создаёт видимых действий.
+
 ## Связанные репозитории
 
 WPF-приложение: https://github.com/makarovaelizaveta533-arch/signals-generator-app-
