@@ -17,7 +17,7 @@ namespace SignalProcessing.Core
         private int count;
 
         // Создаёт пустой буфер заданной ёмкости.
-        // capacity: Ёмкость, количество элементов. Должна быть больше нуля.
+        // capacity: Ёмкость, количество элементов. Должна быть больше нуля
         // Исключение ArgumentOutOfRangeException: capacity не положительна.
         public CircularBuffer(int capacity)
         {
