@@ -2,11 +2,9 @@
 
 namespace SignalProcessing.Core
 {
-    /// <summary>
-    /// Генератор синусоиды: y(t) = amplitude * sin(2π / period * (t − phase)).
-    /// MainWindow собирает ввод → фабрика выбирает генератор → 
-    /// генератор считает синус по SamplingParameters → SingleChannelSignal хранит результат → TimeTick нужен только для отрисовки.
-    /// </summary>
+    // Генератор синусоиды: y(t) = amplitude * sin(2π / period * (t − phase)).
+    // MainWindow собирает ввод → фабрика выбирает генератор →
+    // генератор считает синус по SamplingParameters → SingleChannelSignal хранит результат → TimeTick нужен только для отрисовки.
     public sealed class SineGenerator : ISignalGenerator
     {
         // readonly: параметры не меняются после создания, генератор без состояния.
@@ -14,13 +12,11 @@ namespace SignalProcessing.Core
         private readonly float phase;
         private readonly float amplitude;
 
-        /// <summary>
-        /// Создаёт генератор синусоиды.
-        /// </summary>
-        /// <param name="period">Период, с. Должен быть строго положительным.</param>
-        /// <param name="phase">Фаза (сдвиг), с.</param>
-        /// <param name="amplitude">Масштабирующий коэффициент (амплитуда).</param>
-        /// <exception cref="ArgumentOutOfRangeException">period не положителен.</exception>
+        // Создаёт генератор синусоиды.
+        // period: Период, с. Должен быть строго положительным.
+        // phase: Фаза (сдвиг), с.
+        // amplitude: Масштабирующий коэффициент (амплитуда).
+        // Исключение ArgumentOutOfRangeException: period не положителен.
         public SineGenerator(float period, float phase, float amplitude)
         {
             // Нулевой или отрицательный период делает формулу бессмысленной.
@@ -32,11 +28,9 @@ namespace SignalProcessing.Core
             this.amplitude = amplitude;
         }
 
-        /// <summary>
-        /// Генерирует синусоиду с заданными параметрами дискретизации.
-        /// </summary>
-        /// <param name="sampling">Частота квантования и длительность сигнала.</param>
-        /// <returns>Новый сигнал с частотой квантования из <paramref name="sampling"/>.</returns>
+        // Генерирует синусоиду с заданными параметрами дискретизации.
+        // sampling: Частота квантования и длительность сигнала.
+        // Возвращает: Новый сигнал с частотой квантования из sampling.
         public SingleChannelSignal Generate(SamplingParameters sampling)
         {
             float[] data = new float[sampling.SampleCount];

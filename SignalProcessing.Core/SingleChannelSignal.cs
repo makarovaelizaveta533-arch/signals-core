@@ -2,14 +2,15 @@
 
 namespace SignalProcessing.Core
 {
-    /// Сигнал одного канала: значения отсчётов и частота квантования
+    // Сигнал одного канала: значения отсчётов и частота квантования
     public class SingleChannelSignal
     {
-        /// <param name="data">Значения отсчётов. Допускается пустой массив.</param>
-        /// <param name="frequency">Частота квантования, Гц. Должна быть больше нуля.</param>
+        // data: Значения отсчётов. Допускается пустой массив.
+        // frequency: Частота квантования, Гц. Должна быть больше нуля.
         public SingleChannelSignal(float[] data, float frequency)
         {
-            // Падаем сразу у места ошибки, а не позже в TimeTick.null-отсутствие объекта, недопустимо
+            // Падаем сразу у места ошибки, а не позже, например в TimeTick.
+            // null-массив недопустим: без него нельзя построить график.
             if (data == null)
                 throw new ArgumentNullException(nameof(data));
 

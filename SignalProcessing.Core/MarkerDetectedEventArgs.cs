@@ -2,30 +2,26 @@ using System;
 
 namespace SignalProcessing.Core
 {
-    /// <summary>
-    /// Данные события об обнаруженном пересечении порога.
-    /// </summary>
+    // Данные события об обнаруженном пересечении порога.
     public sealed class MarkerDetectedEventArgs : EventArgs
     {
-        /// <summary>Сигнал, в котором найдено пересечение.</summary>
+        // Сигнал, в котором найдено пересечение.
         public SingleChannelSignal Signal { get; }
 
-        /// <summary>Найденный маркер.</summary>
+        // Найденный маркер.
         public SignalMarker Marker { get; }
 
-        /// <summary>Момент времени отсчёта, с (от начала сигнала).</summary>
+        // Момент времени отсчёта, с (от начала сигнала).
         public float Time { get; }
 
-        /// <summary>Значение сигнала в отсчёте, где найдено пересечение.</summary>
+        // Значение сигнала в отсчёте, где найдено пересечение.
         public float Value { get; }
 
-        /// <summary>
-        /// Создаёт данные события. Время и значение вычисляются по сигналу и маркеру.
-        /// </summary>
-        /// <param name="signal">Сигнал, в котором найдено пересечение.</param>
-        /// <param name="marker">Найденный маркер.</param>
-        /// <exception cref="ArgumentNullException">signal или marker равен null.</exception>
-        /// <exception cref="ArgumentOutOfRangeException">Индекс маркера не меньше длины <see cref="SingleChannelSignal.Data"/>.</exception>
+        // Создаёт данные события. Время и значение вычисляются по сигналу и маркеру.
+        // signal: Сигнал, в котором найдено пересечение.
+        // marker: Найденный маркер.
+        // Исключение ArgumentNullException: signal или marker равен null.
+        // Исключение ArgumentOutOfRangeException: индекс маркера не меньше длины SingleChannelSignal.Data.
         public MarkerDetectedEventArgs(
             SingleChannelSignal signal, SignalMarker marker)
         {

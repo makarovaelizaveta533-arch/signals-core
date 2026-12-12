@@ -2,23 +2,17 @@
 
 namespace SignalProcessing.Core
 {
-    /// <summary>
-    /// Генератор белого шума: равномерно распределённые значения на отрезке [−range, range]
-    /// </summary>
+    // Генератор белого шума: равномерно распределённые значения в полуинтервале [−range, range).
     public sealed class NoiseGenerator : ISignalGenerator
     {
         private readonly float range;
         private readonly Random random;
 
-        /// <summary>
-        /// Создаёт генератор шума.
-        /// </summary>
-        /// <param name="range">Размах шума. Должен быть неотрицательным.</param>
-        /// <param name="randomFactory">
-        /// Фабрика источника случайных чисел. null означает новый <see cref="Random"/>;
-        /// в тестах передаётся фабрика с фиксированным начальным значением.
-        /// </param>
-        /// <exception cref="ArgumentOutOfRangeException">range отрицателен.</exception>
+        // Создаёт генератор шума.
+        // range: Размах шума. Должен быть неотрицательным.
+        // randomFactory: фабрика источника случайных чисел. null означает новый Random;
+        // в тестах передаётся фабрика с фиксированным начальным значением.
+        // Исключение ArgumentOutOfRangeException: range отрицателен.
         public NoiseGenerator(
             float range,
             Func<Random> randomFactory = null)
@@ -36,11 +30,9 @@ namespace SignalProcessing.Core
                 : randomFactory();
         }
 
-        /// <summary>
-        /// Генерирует белый шум с заданными параметрами дискретизации.
-        /// </summary>
-        /// <param name="sampling">Частота квантования и длительность сигнала.</param>
-        /// <returns>Новый сигнал с частотой квантования из <paramref name="sampling"/>.</returns>
+        // Генерирует белый шум с заданными параметрами дискретизации.
+        // sampling: Частота квантования и длительность сигнала.
+        // Возвращает: Новый сигнал с частотой квантования из sampling.
         public SingleChannelSignal Generate(SamplingParameters sampling)
         {
             float[] data = new float[sampling.SampleCount];

@@ -5,10 +5,8 @@ using System.IO;
 
 namespace SignalProcessing.Core
 {
-    /// <summary>
-    /// Чтение сигнала из текстового файла. Первая строка – частота квантования (Гц),
-    /// каждая следующая строка – одно значение сигнала.
-    /// </summary>
+    // Чтение сигнала из текстового файла. Первая строка – частота квантования (Гц),
+    // каждая следующая строка – одно значение сигнала.
     public static class SingleChannelSignalReader
     {
         public static SingleChannelSignal Read(string filePath)

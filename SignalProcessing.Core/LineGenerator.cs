@@ -1,8 +1,6 @@
 ﻿namespace SignalProcessing.Core
 {
-    /// <summary>
-    /// Генератор прямой: y(t) = k * t + b.
-    /// </summary>
+    // Генератор прямой: y(t) = k * t + b.
     public sealed class LineGenerator : ISignalGenerator
     {
         private readonly float k;

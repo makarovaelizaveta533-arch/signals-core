@@ -2,18 +2,14 @@
 
 namespace SignalProcessing.Core
 {
-    /// <summary>
-    /// Простая фабрика генераторов: по типу переданных параметров создаёт соответствующий генератор.
-    /// </summary>
+    // Простая фабрика генераторов: по типу переданных параметров создаёт соответствующий генератор.
     public static class SignalGeneratorFactory
     {
-        /// <summary>
-        /// фабрика — это выбор: какой класс генератора создать по типу параметров.
-        /// </summary>
-        /// <param name="parameters">Параметры конкретного типа сигнала.</param>
-        /// <returns>Генератор, реализующий <see cref="ISignalGenerator"/>.</returns>
-        /// <exception cref="ArgumentNullException">parameters равен null.</exception>
-        /// <exception cref="NotSupportedException">Тип параметров не поддерживается фабрикой.</exception>
+        // Фабрика — это выбор: какой класс генератора создать по типу параметров.
+        // parameters: Параметры конкретного типа сигнала.
+        // Возвращает: Генератор, реализующий ISignalGenerator.
+        // Исключение ArgumentNullException: parameters равен null.
+        // Исключение NotSupportedException: тип параметров не поддерживается фабрикой.
         public static ISignalGenerator Create(GeneratorParameters parameters)
         {
             // Проверка до switch: шаблон типа не совпадает с null,

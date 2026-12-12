@@ -3,9 +3,7 @@ using Xunit;
 
 namespace SignalProcessing.Core.Tests
 {
-    /// <summary>
-    /// Тесты класса SignalMarker: хранение данных и проверки конструктора.
-    /// </summary>
+    // Тесты класса SignalMarker: хранение данных и проверки конструктора.
     public class SignalMarkerTests
     {
         // Проверка № 1 из задания: корректные значения сохраняются в свойствах.

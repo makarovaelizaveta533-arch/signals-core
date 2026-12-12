@@ -1,17 +1,15 @@
 namespace SignalProcessing.Core
 {
-    /// <summary>
-    /// Параметры генератора синусоиды
-    /// </summary>
+    // Параметры генератора синусоиды
     public sealed class SineParameters : GeneratorParameters
     {
-        /// <summary>Период, с.</summary>
+        // Период, с.
         public float Period { get; set; }
 
-        /// <summary>Фаза (сдвиг), с.</summary>
+        // Фаза (сдвиг), с.
         public float Phase { get; set; }
 
-        /// <summary>Масштабирующий коэффициент (амплитуда).</summary>
+        // Масштабирующий коэффициент (амплитуда).
         // Валидация периода выполняется в SineGenerator: класс-данные её не делает.
         public float Amplitude { get; set; }
     }

@@ -2,11 +2,9 @@
 
 namespace SignalProcessing.Core
 {
-    /// <summary>
-    /// Циклический буфер фиксированной ёмкости. При заполнении новый элемент вытесняет самый старый.
-    /// Элементы не сдвигаются: хранятся в массиве, а позиция вычисляется по индексу начала.
-    /// </summary>
-    /// <typeparam name="T">Тип элементов.</typeparam>
+    // Циклический буфер фиксированной ёмкости. При заполнении новый элемент вытесняет самый старый.
+    // Элементы не сдвигаются: хранятся в массиве, а позиция вычисляется по индексу начала.
+    // T: Тип элементов.
     public sealed class CircularBuffer<T>
     {
         // Массив фиксированной длины, создаётся один раз в конструкторе.
@@ -18,11 +16,9 @@ namespace SignalProcessing.Core
         // Сколько элементов хранится сейчас (от 0 до Capacity).
         private int count;
 
-        /// <summary>
-        /// Создаёт пустой буфер заданной ёмкости.
-        /// </summary>
-        /// <param name="capacity">Ёмкость, количество элементов. Должна быть больше нуля.</param>
-        /// <exception cref="ArgumentOutOfRangeException">capacity не положительна.</exception>
+        // Создаёт пустой буфер заданной ёмкости.
+        // capacity: Ёмкость, количество элементов. Должна быть больше нуля.
+        // Исключение ArgumentOutOfRangeException: capacity не положительна.
         public CircularBuffer(int capacity)
         {
             if (capacity <= 0)
@@ -32,25 +28,17 @@ namespace SignalProcessing.Core
             buffer = new T[capacity];
         }
 
-        /// <summary>
-        /// Ёмкость буфера.
-        /// </summary>
+        // Ёмкость буфера.
         public int Capacity { get; }
 
-        /// <summary>
-        /// Число хранимых элементов (от 0 до Capacity).
-        /// </summary>
+        // Число хранимых элементов (от 0 до Capacity).
         public int Count => count;
 
-        /// <summary>
-        /// Истина, если буфер заполнен; следующий Add вытеснит самый старый элемент.
-        /// </summary>
+        // Истина, если буфер заполнен; следующий Add вытеснит самый старый элемент.
         public bool IsFull => Count == Capacity;
 
-        /// <summary>
-        /// Добавляет элемент. Если буфер заполнен, самый старый элемент вытесняется.
-        /// </summary>
-        /// <param name="item">Добавляемый элемент.</param>
+        // Добавляет элемент. Если буфер заполнен, самый старый элемент вытесняется.
+        // item: Добавляемый элемент.
         public void Add(T item)
         {
             // Никаких сдвигов: новые элементы пишутся по кругу за O(1).
@@ -69,11 +57,9 @@ namespace SignalProcessing.Core
             }
         }
 
-        /// <summary>
-        /// Элемент по индексу: 0 – самый старый, Count − 1 – самый новый.
-        /// </summary>
-        /// <param name="index">Индекс от 0 до Count − 1.</param>
-        /// <exception cref="ArgumentOutOfRangeException">index меньше 0 или не меньше Count.</exception>
+        // Элемент по индексу: 0 – самый старый, Count − 1 – самый новый.
+        // index: Индекс от 0 до Count − 1.
+        // Исключение ArgumentOutOfRangeException: index меньше 0 или не меньше Count.
         public T this[int index]
         {
             get
@@ -86,10 +72,8 @@ namespace SignalProcessing.Core
             }
         }
 
-        /// <summary>
-        /// Возвращает копию содержимого от самого старого элемента к самому новому.
-        /// </summary>
-        /// <returns>Новый массив; изменение массива не влияет на буфер.</returns>
+        // Возвращает копию содержимого от самого старого элемента к самому новому.
+        // Возвращает: Новый массив; изменение массива не влияет на буфер.
         public T[] ToArray()
         {
             // Копия в логическом порядке: изменение результата не портит буфер.
@@ -101,9 +85,7 @@ namespace SignalProcessing.Core
             return result;
         }
 
-        /// <summary>
-        /// Удаляет все элементы. Ёмкость сохраняется.
-        /// </summary>
+        // Удаляет все элементы. Ёмкость сохраняется.
         public void Clear()
         {
             // Обнуляем ячейки (для ссылочных типов это освобождает ссылки),

@@ -2,9 +2,7 @@ using Xunit;
 
 namespace SignalProcessing.Core.Tests
 {
-    /// <summary>
-    /// Тесты класса MarkerDetectedEventArgs: время и значение считаются в конструкторе.
-    /// </summary>
+    // Тесты класса MarkerDetectedEventArgs: время и значение считаются в конструкторе.
     public class MarkerDetectedEventArgsTests
     {
         // Проверка № 3 из задания.

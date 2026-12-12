@@ -4,16 +4,13 @@ using System.IO;
 
 namespace SignalProcessing.Core
 {
-    /// <summary>
-    /// Запись сигнала в текстовый файл
-    /// </summary>
+    // Запись сигнала в текстовый файл.
     public static class SingleChannelSignalWriter
     {
         public static void Write(SingleChannelSignal signal, string filePath)
         {
-            // Проверки до открытия файла: не создаём его, если запись невозможна
-            // Сигнал для записи не существует
-            // Путь к файлу отсутствует
+            // Проверяем входные данные до открытия файла,
+            // чтобы не создавать его, если запись невозможна.
             if (signal == null)
                 throw new ArgumentNullException(nameof(signal));
 
@@ -23,8 +20,8 @@ namespace SignalProcessing.Core
             // false = перезаписать файл, а не дописывать. using закроет поток.
             using (StreamWriter writer = new StreamWriter(filePath, false))
             {
-                // "R" (round-trip): кратчайший текст, который читается обратно бит в бит. Чтоб сохранить точность
-                // InvariantCulture: точка, а не запятая.
+                // "R" (round-trip): кратчайший текст, который читается обратно бит в бит.
+                // Так сохраняется точность. InvariantCulture: точка, а не запятая.
                 writer.WriteLine(signal.Frequency.ToString("R", CultureInfo.InvariantCulture));
 
                 foreach (float value in signal.Data)

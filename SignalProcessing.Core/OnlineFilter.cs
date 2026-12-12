@@ -2,12 +2,11 @@
 
 namespace SignalProcessing.Core
 {
-    /// <summary>
-    /// сглаживание сигнала (скользящее среднее): убирают шум, усредняя соседние отсчёты
-    /// Значение y[i] = (x[i − windowSize + 1] + … + x[i]) / windowSize. Отсчёты до начала
-    /// обрабатывает по кусочкам, как будто данные приходят по одному. Результат тот же по форме, но чуть отстаёт вправо.
-    /// ПРИМЕНЯТЬ КОГДА ДАННЫЕ ПРИХОДЯТ ЧАСТЯМИ
-    /// </summary>
+    // Сглаживание сигнала (скользящее среднее): убирает шум, усредняя соседние отсчёты.
+    // Значение y[i] = (x[i − windowSize + 1] + … + x[i]) / windowSize. Отсчёты до начала
+    // обрабатываются по кусочкам, как будто данные приходят по одному.
+    // Результат тот же по форме, но чуть отстаёт вправо.
+    // Применять, когда данные приходят частями.
     public class OnlineFilter
     {
         private readonly int windowSize;
@@ -18,11 +17,9 @@ namespace SignalProcessing.Core
         // Скользящая сумма окна. double, чтобы ошибка округления не накапливалась.
         private double sum;
 
-        /// <summary>
-        /// Создаёт фильтр с заданным размером окна.
-        /// </summary>
-        /// <param name="windowSize">Размер окна в отсчётах. Должен быть положительным; чётность не важна.</param>
-        /// <exception cref="ArgumentOutOfRangeException">windowSize не положителен.</exception>
+        // Создаёт фильтр с заданным размером окна.
+        // windowSize: Размер окна в отсчётах. Должен быть положительным; чётность не важна.
+        // Исключение ArgumentOutOfRangeException: windowSize не положителен.
         public OnlineFilter(int windowSize)
         {
             if (windowSize <= 0)
@@ -32,12 +29,10 @@ namespace SignalProcessing.Core
             buffer = new CircularBuffer<float>(windowSize);
         }
 
-        /// <summary>
-        /// Обрабатывает очередной кусок сигнала. Исходный массив не изменяется.
-        /// </summary>
-        /// <param name="data">Отсчёты куска. Пустой массив допустим.</param>
-        /// <returns>Новый массив той же длины с отфильтрованными значениями.</returns>
-        /// <exception cref="ArgumentNullException">data равен null.</exception>
+        // Обрабатывает очередной кусок сигнала. Исходный массив не изменяется.
+        // data: Отсчёты куска. Пустой массив допустим.
+        // Возвращает: Новый массив той же длины с отфильтрованными значениями.
+        // Исключение ArgumentNullException: data равен null.
         public float[] Filter(float[] data)
         {
             if (data == null)
@@ -81,9 +76,7 @@ namespace SignalProcessing.Core
             return result;
         }
 
-        /// <summary>
-        /// Сбрасывает состояние фильтра: следующий вызов <see cref="Filter"/> начинает новый сигнал.
-        /// </summary>
+        // Сбрасывает состояние фильтра: следующий вызов Filter начинает новый сигнал.
         public void Reset()
         {
             buffer.Clear();

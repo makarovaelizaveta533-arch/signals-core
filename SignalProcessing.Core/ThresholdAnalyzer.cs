@@ -2,27 +2,21 @@ using System;
 
 namespace SignalProcessing.Core
 {
-    /// <summary>
-    /// Анализатор пересечений сигналом заданного порога.
-    /// Не хранит состояния между вызовами и не изменяет исходный сигнал.
-    /// </summary>
+    // Анализатор пересечений сигналом заданного порога.
+    // Не хранит состояния между вызовами и не изменяет исходный сигнал.
     public sealed class ThresholdAnalyzer
     {
-        /// <summary>
-        /// Событие о найденном пересечении порога. Генерируется ровно один раз на каждый маркер.
-        /// </summary>
+        // Событие о найденном пересечении порога. Генерируется ровно один раз на каждый маркер.
         // Паттерн Observer: источник не знает подписчиков, только рассылает уведомления.
         // Подписка снаружи возможна лишь через += и -=.
         public event EventHandler<MarkerDetectedEventArgs> MarkerDetected;
 
-        /// <summary>
-        /// Находит пересечения порога и генерирует событие <see cref="MarkerDetected"/> на каждый маркер.
-        /// </summary>
-        /// <param name="signal">Анализируемый сигнал. Не изменяется.</param>
-        /// <param name="threshold">Порог. Не может быть NaN или бесконечностью.</param>
-        /// <exception cref="ArgumentNullException">signal равен null.</exception>
-        /// <exception cref="ArgumentOutOfRangeException">threshold равен NaN или бесконечности.</exception>
-        /// <exception cref="ArgumentException">Среди отсчётов сигнала есть NaN или бесконечность.</exception>
+        // Находит пересечения порога и генерирует событие MarkerDetected на каждый маркер.
+        // signal: Анализируемый сигнал. Не изменяется.
+        // threshold: Порог. Не может быть NaN или бесконечностью.
+        // Исключение ArgumentNullException: signal равен null.
+        // Исключение ArgumentOutOfRangeException: threshold равен NaN или бесконечности.
+        // Исключение ArgumentException: Среди отсчётов сигнала есть NaN или бесконечность.
         public void Analyze(SingleChannelSignal signal, float threshold)
         {
             if (signal == null)

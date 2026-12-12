@@ -3,19 +3,15 @@ using System.Collections.Generic;
 
 namespace SignalProcessing.Core
 {
-    /// <summary>
-    /// Операции над сигналами одинаковой частоты: поэлементная сумма и последовательная склейка.
-    /// </summary>
+    // Операции над сигналами одинаковой частоты: поэлементная сумма и последовательная склейка.
     public static class SignalOperations
     {
-        /// <summary>
-        /// Поэлементная сумма сигналов. Длина результата равна наибольшей длине;
-        /// короткий сигнал за пределами своей длины считается нулевым.
-        /// </summary>
-        /// <param name="signals">Список сигналов с одинаковой частотой.</param>
-        /// <returns>Новый сигнал с частотой исходных; исходные сигналы не изменяются.</returns>
-        /// <exception cref="ArgumentNullException">signals равен null или содержит null.</exception>
-        /// <exception cref="ArgumentException">Список пуст или частоты различаются более чем на 1e-5 Гц.</exception>
+        // Поэлементная сумма сигналов. Длина результата равна наибольшей длине;
+        // короткий сигнал за пределами своей длины считается нулевым.
+        // signals: Список сигналов с одинаковой частотой.
+        // Возвращает: Новый сигнал с частотой исходных; исходные сигналы не изменяются.
+        // Исключение ArgumentNullException: signals равен null или содержит null.
+        // Исключение ArgumentException: список пуст или частоты различаются более чем на 1e-5 Гц.
         public static SingleChannelSignal Sum(IReadOnlyList<SingleChannelSignal> signals)
         {
             // Общая проверка: null, пустой список, null внутри, разные частоты.
@@ -38,13 +34,11 @@ namespace SignalProcessing.Core
             return new SingleChannelSignal(result, frequency);
         }
 
-        /// <summary>
-        /// Последовательная склейка сигналов в порядке следования в списке.
-        /// </summary>
-        /// <param name="signals">Список сигналов с одинаковой частотой.</param>
-        /// <returns>Новый сигнал длиной, равной сумме длин; исходные сигналы не изменяются.</returns>
-        /// <exception cref="ArgumentNullException">signals равен null или содержит null.</exception>
-        /// <exception cref="ArgumentException">Список пуст или частоты различаются более чем на 1e-5 Гц.</exception>
+        // Последовательная склейка сигналов в порядке следования в списке.
+        // signals: Список сигналов с одинаковой частотой.
+        // Возвращает: Новый сигнал длиной, равной сумме длин; исходные сигналы не изменяются.
+        // Исключение ArgumentNullException: signals равен null или содержит null.
+        // Исключение ArgumentException: список пуст или частоты различаются более чем на 1e-5 Гц.
         public static SingleChannelSignal Concat(IReadOnlyList<SingleChannelSignal> signals)
         {
             float frequency = CheckAndGetFrequency(signals);

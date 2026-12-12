@@ -2,17 +2,15 @@
 
 namespace SignalProcessing.Core
 {
-    /// <summary>
-    /// Офлайн-фильтр скользящего среднего. Для каждого отсчёта используется окно,
-    /// центрированное на нём: y[i] = (x[i − M] + … + x[i + M]) / windowSize, M = (windowSize − 1) / 2.
-    /// берёт всю кривую сразу. Результат точный, без задержки.
-    /// ПРИМЕНЯТЬ КОГДА ВСЕ ДАННЫЕ ИЗВЕСТНЫ
-    /// </summary>
+    // Офлайн-фильтр скользящего среднего. Для каждого отсчёта используется окно,
+    // центрированное на нём: y[i] = (x[i − M] + … + x[i + M]) / windowSize, M = (windowSize − 1) / 2.
+    // Берёт всю кривую сразу. Результат точный, без задержки.
+    // Применять, когда все данные известны.
     public static class OfflineFilter
     {
-        /// <param name="windowSize">Размер окна в отсчётах. Должен быть положительным и нечётным.</param>
-        /// <exception cref="ArgumentNullException">data равен null.</exception>
-        /// <exception cref="ArgumentOutOfRangeException">windowSize не положителен или чётен.</exception>
+        // windowSize: Размер окна в отсчётах. Должен быть положительным и нечётным.
+        // Исключение ArgumentNullException: data равен null.
+        // Исключение ArgumentOutOfRangeException: windowSize не положителен или чётен.
         public static float[] Filter(float[] data, int windowSize)
         {
             if (data == null)

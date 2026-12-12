@@ -13,9 +13,10 @@ namespace SignalProcessing.Core.Tests
         public void Filter_Signal_OneCall_ReturnsExpected()
         {
             // Эталон для окна 3: {1, 4/3, 2, 3, 4}.
-            // Проверяет: точные значения первого вызова на новом фильтре, окно 3: { 1, 4 / 3, 2, 3, 4}.
-            // Если убрать: пропустят ошибки в правиле начала сигнала(нули вместо копий первого отсчёта),
-            // неверный порядок «вычесть старое → добавить новое»
+            // Проверяет точные значения первого вызова на новом фильтре.
+            // Без теста можно пропустить ошибку в начале сигнала
+            // (нули вместо копий первого отсчёта) и неверный порядок
+            // «вычесть старое → добавить новое».
             var filter = new OnlineFilter(3);
             float[] result = filter.Filter(new float[] { 1, 2, 3, 4, 5 });
 
@@ -42,8 +43,9 @@ namespace SignalProcessing.Core.Tests
         [InlineData(100)]
         public void Filter_RandomSignal_ResultIndependentOfChunking(int chunkSize)
         {
-            // Проверяет: результат не зависит от размера куска (1, 7, 100).
-            // Если убрать: Ошибка, которая проявится только на куске из одной точки, пройдёт незамеченной:
+            // Проверяет, что результат не зависит от размера куска (1, 7, 100).
+            // Без теста ошибка, которая проявляется только на куске из одной точки,
+            // останется незамеченной.
             var random = new Random(42); // фиксированный seed = воспроизводимость
             float[] data = new float[1000];
             for (int i = 0; i < data.Length; i++)
@@ -68,7 +70,7 @@ namespace SignalProcessing.Core.Tests
         public void Filter_RandomSignal_MatchesOfflineWithDelay()
         {
             // Свойство: online[i] = offline[i − m], где m = (окно − 1) / 2.
-            // онлайн - фильтр совпадает с независимо реализованным офлайн - фильтром с задержкой
+            // Онлайн-фильтр совпадает с независимо реализованным офлайн-фильтром с задержкой.
             var random = new Random(42);
             float[] data = new float[1000];
             for (int i = 0; i < data.Length; i++)
@@ -89,8 +91,10 @@ namespace SignalProcessing.Core.Tests
         [InlineData(-1)]
         public void Constructor_InvalidWindowSize_ThrowsArgumentOutOfRangeException(int windowSize)
         {
-        // Проверяет: при недопустимом окне — ArgumentOutOfRangeException с именем параметра windowSize.
-        // Если убрать: пропустят отсутствие проверки: исключение всё равно прилетит из CircularBuffer(ёмкость 0)
+            // Проверяет: при недопустимом окне — ArgumentOutOfRangeException
+            // с именем параметра windowSize.
+            // Без проверки исключение всё равно прилетит из CircularBuffer,
+            // но с именем параметра capacity, а не windowSize.
             Assert.Throws<ArgumentOutOfRangeException>("windowSize",
                 () => new OnlineFilter(windowSize));
         }
@@ -102,7 +106,8 @@ namespace SignalProcessing.Core.Tests
 
             // Загрязняем состояние старым сигналом.
             filter.Filter(new[] { 100f, 100f, 100f });
-            // Если Reset() сломан(например, не очищает буфер), второй сигнал начнётся с «хвоста» первого: в окне ещё лежат старые отсчёты.
+            // Если Reset() сломан (например, не очищает буфер), второй сигнал
+            // начнётся с «хвоста» первого: в окне ещё лежат старые отсчёты.
             filter.Reset();
 
             // После сброса результат как у нового фильтра.
@@ -130,7 +135,8 @@ namespace SignalProcessing.Core.Tests
         public void WindowSizeOne_ReturnsInputSignal()
         {
             // Окно 1: среднее по одному элементу = сам элемент.
-            // Без этого теста ошибки именно в ветке ёмкости 1(порядок «вычесть → добавить», особые ветви windowSize == 1) никто не проверяет.
+            // Без этого теста ошибки именно в ветке ёмкости 1 (порядок
+            // «вычесть → добавить», особые ветви windowSize == 1) никто не проверяет.
             // Общие ошибки фильтрации при этом ловят тесты с окнами 3 и 7.
             var filter = new OnlineFilter(1);
 
