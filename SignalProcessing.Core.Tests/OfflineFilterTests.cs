@@ -33,6 +33,15 @@ namespace SignalProcessing.Core.Tests
         }
 
         [Fact]
+        public void WindowSizeGraterThanSignalLength()
+        {
+            float[] data = { 1, 2, 3};
+            float[] result = OfflineFilter.Filter(data, 5);
+
+            AssertSignal.Equal(new float[] { 8f/5, 2, 12f/5}, result);
+        }
+
+        [Fact]
         public void Filter_Impulse_Window3_ReturnsExpected()
         {
             // Импульс размазывается на три точки по 1/3, на краях — нули.
